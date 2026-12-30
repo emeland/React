@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="nb"><head><meta charset="utf-8">
+<title>React</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="React">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=Anton&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#f2552c">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root,:root[data-theme=light]{color-scheme:light;
+  --primary:#f2552c;--on-primary:#fff;--primary-container:#ffdccf;--on-primary-container:#3a0c00;
+  --secondary-container:#ffe3d7;--on-secondary-container:#5a1c08;
+  --tertiary-container:#ffe9c7;--on-tertiary-container:#2a1800;
+  --surface:#fbf8f6;--sc-low:#f4efeb;--sc:#ede6e1;--sc-high:#e5dcd5;
+  --on-surface:#1a1513;--on-surface-variant:#5a514c;--outline:#8c827c;--outline-variant:#d9cfc8;
+  --error:#ba1a1a;--grad:linear-gradient(135deg,#ff7a3d,#f2552c);--shadow:0 6px 20px rgba(242,85,44,.18);--radius:20px;}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;
+  --primary:#ff7a4d;--on-primary:#3a0c00;--primary-container:#7a2a12;--on-primary-container:#ffdccf;
+  --secondary-container:#3a2a22;--on-secondary-container:#ffe3d7;--tertiary-container:#4a3415;--on-tertiary-container:#ffe9c7;
+  --surface:#0d0e10;--sc-low:#16181b;--sc:#1c1f23;--sc-high:#25282d;
+  --on-surface:#ece7e3;--on-surface-variant:#b7ada6;--outline:#8a817b;--outline-variant:#39322d;
+  --error:#ffb4ab;--grad:linear-gradient(135deg,#ff8a5a,#ff5e35);--shadow:0 8px 24px rgba(0,0,0,.5);--radius:20px;}}
+:root[data-theme=dark]{color-scheme:dark;--primary:#ff7a4d;--on-primary:#3a0c00;--primary-container:#7a2a12;--on-primary-container:#ffdccf;--secondary-container:#3a2a22;--on-secondary-container:#ffe3d7;--tertiary-container:#4a3415;--on-tertiary-container:#ffe9c7;--surface:#0d0e10;--sc-low:#16181b;--sc:#1c1f23;--sc-high:#25282d;--on-surface:#ece7e3;--on-surface-variant:#b7ada6;--outline:#8a817b;--outline-variant:#39322d;--error:#ffb4ab;--grad:linear-gradient(135deg,#ff8a5a,#ff5e35);--shadow:0 8px 24px rgba(0,0,0,.5);}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--surface);color:var(--on-surface);font-family:'Archivo',system-ui,sans-serif;font-size:16px;line-height:1.5;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:'Archivo','Archivo',sans-serif;margin:0;letter-spacing:-.01em}
+.display{font-family:'Anton',Impact,sans-serif;font-weight:400;letter-spacing:.01em}
+.wrap{max-width:640px;margin:auto;padding:0 max(12px,env(safe-area-inset-left)) 120px}
+.appbar{position:sticky;top:0;z-index:5;background:var(--surface);display:flex;align-items:center;gap:8px;padding:14px max(12px,env(safe-area-inset-left));padding-top:calc(14px + env(safe-area-inset-top))}
+.logomark{width:34px;height:34px;flex:none;display:block}.logomark svg{width:100%;height:100%;filter:drop-shadow(0 2px 6px rgba(242,85,44,.35))}
+.appbar h1{font-family:'Anton',Impact,sans-serif;font-weight:400;font-size:28px;letter-spacing:.04em;text-transform:uppercase;flex:1}
+.appbar .status{font-size:12px;font-weight:700;background:var(--secondary-container);color:var(--on-secondary-container);padding:5px 11px;border-radius:20px}
+h2.sec{font-family:'Anton',Impact,sans-serif;font-weight:400;font-size:19px;letter-spacing:.03em;color:var(--on-surface);text-transform:uppercase;margin:22px 4px 8px}
+.catlabel{font-size:13px;font-weight:700;color:var(--on-surface-variant);margin:12px 2px 4px;display:flex;align-items:center;gap:4px}
+.catlabel .grpbtn{min-height:28px;padding:2px 8px;color:var(--primary);font-size:14px}
+details.grp{margin:8px 0;border-radius:14px;background:var(--sc-low);overflow:hidden}
+details.grp>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:14px 16px;font-weight:700;font-size:16px;min-height:52px}
+details.grp>summary::-webkit-details-marker{display:none}
+details.grp>summary .caret{transition:transform .15s;color:var(--on-surface-variant)}details.grp[open]>summary .caret{transform:rotate(90deg)}
+details.grp>summary .cnt{color:var(--on-surface-variant);font-weight:400;font-size:14px}
+details.grp>summary .grpbtn{margin-left:auto;min-height:36px;padding:2px 10px;color:var(--primary)}
+details.grp .cardgrid{padding:0 10px 12px}
+p{margin:6px 0}.muted{color:var(--on-surface-variant)}.small{font-size:13px}a{color:var(--primary)}
+button{font-family:inherit;font-size:14px;font-weight:500;min-height:48px;border:0;cursor:pointer;color:var(--on-surface);background:transparent;border-radius:24px;padding:10px 20px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button:disabled{opacity:.38;cursor:default}
+.filled{background:var(--grad);color:#fff;font-weight:700;box-shadow:var(--shadow)}.filled:active{transform:translateY(1px)}.tonal{background:var(--secondary-container);color:var(--on-secondary-container);font-weight:600}
+.outlined{border:1px solid var(--outline);background:transparent;color:var(--primary)}.text{color:var(--primary);padding:10px 12px}.danger{color:var(--error)}
+.full{width:100%;margin:6px 0}.icon{width:20px;height:20px;flex:none;fill:currentColor}
+.fab{position:fixed;right:16px;bottom:96px;z-index:6;background:var(--grad);color:#fff;border-radius:18px;height:58px;padding:0 22px;box-shadow:var(--shadow);font-size:15px;font-weight:800}.fab:active{transform:translateY(1px)}
+.card{background:var(--sc-low);border-radius:var(--radius);padding:16px;margin:12px 0;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.card h3{font-size:20px;font-weight:800;margin-bottom:2px;letter-spacing:-.02em}.card .meta{color:var(--on-surface-variant);font-size:13px;margin:2px 0 6px}
+.cover{width:calc(100% + 32px);margin:-16px -16px 12px;height:150px;background:var(--sc-high) center/cover no-repeat;position:relative;overflow:hidden}
+.cover::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(0,0,0,.55))}
+.cover img{width:100%;height:100%;object-fit:cover}
+.cover-title{position:absolute;left:14px;right:14px;bottom:10px;z-index:1;color:#fff;font-size:21px;font-weight:800;line-height:1.1;letter-spacing:-.02em;text-shadow:0 1px 8px rgba(0,0,0,.7);margin:0}
+.card.hascover .cardhead{justify-content:flex-end}
+.card .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.card .acts button{min-height:44px;padding:8px 14px}
+.cardhead{display:flex;justify-content:space-between;align-items:start;gap:8px}
+.hd-right{display:flex;align-items:center;gap:2px;position:relative;flex:none}
+details.menu>summary{list-style:none;cursor:pointer;width:40px;height:40px;display:grid;place-items:center;border-radius:20px;font-size:22px;color:var(--on-surface-variant)}
+details.menu>summary::-webkit-details-marker{display:none}details.menu[open]>summary{background:var(--sc-high)}
+details.menu .pop{position:absolute;right:0;top:44px;background:var(--sc-high);border:1px solid var(--outline-variant);border-radius:12px;padding:6px;z-index:8;box-shadow:0 6px 16px rgba(0,0,0,.3);display:flex;flex-direction:column;min-width:150px}
+.pop button{justify-content:flex-start;min-height:46px;border-radius:8px;width:100%}
+button.start{width:100%;min-height:56px;margin-top:12px;font-size:16px;font-weight:800;letter-spacing:.02em;text-transform:uppercase}
+.pod{display:flex;align-items:center;gap:12px;background:var(--sc-low);border-radius:16px;padding:12px 14px;margin:8px 0}
+.pod .big{width:28px;height:28px;border-radius:50%;flex:none;border:2px solid var(--outline-variant)}
+.pod .nm{flex:1;font-weight:500}.pod .ad{font-size:12px;color:var(--on-surface-variant);font-family:ui-monospace,monospace}
+.field{display:block;margin:12px 0}.field label{display:block;font-size:13px;font-weight:500;color:var(--on-surface-variant);margin-bottom:6px}
+input,textarea,select{width:100%;min-height:52px;font:inherit;color:var(--on-surface);background:var(--surface);border:1px solid var(--outline);border-radius:12px;padding:12px 14px}
+textarea{min-height:64px;resize:vertical}input:focus,textarea:focus,select:focus{outline:2px solid var(--primary);border-color:var(--primary)}
+.hint{font-size:13px;color:var(--on-surface-variant);margin-top:6px}
+.segmented{display:flex;border:1px solid var(--outline);border-radius:24px;overflow:hidden;min-height:48px}
+.segmented button{flex:1;min-height:46px;border-radius:0;padding:8px 6px;font-size:13px;color:var(--on-surface)}
+.segmented button[aria-pressed=true]{background:var(--secondary-container);color:var(--on-secondary-container);font-weight:700}
+.segmented button+button{border-left:1px solid var(--outline-variant)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.num{display:grid;grid-template-columns:52px 1fr 52px;gap:6px}.num input{text-align:center;font-weight:600}.num button{min-height:52px;background:var(--sc-high);border-radius:12px;font-size:22px;padding:0}
+.picker{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:4px 0}
+.picker button{flex-direction:column;gap:4px;min-height:62px;background:var(--sc-low);border:2px solid transparent;border-radius:12px;font-size:11px;padding:8px 2px;line-height:1.1}
+.picker button[aria-pressed=true]{border-color:var(--primary);background:var(--sc-high)}
+.picker .glyph{width:32px;height:32px;display:grid;place-items:center;font-size:22px;font-weight:700}
+.podrow{display:flex;align-items:center;gap:4px;margin:6px 0}.podrow .pico{width:20px;height:20px;fill:var(--primary)}.podrow span{margin-left:4px}
+.strip{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.strip .sg{width:26px;height:26px;display:grid;place-items:center}.strip .sg .glyph{width:24px;height:24px;font-size:16px}
+.stars{display:flex;gap:0;flex:none}.star{min-height:32px;padding:2px 3px;font-size:19px;color:#f5a623;background:none}
+.bar{height:10px;border-radius:6px;background:var(--sc-high);overflow:hidden;margin:8px 0}.bar span{display:block;height:100%;background:var(--primary);border-radius:6px}
+.chip{display:inline-block;background:var(--secondary-container);color:var(--on-secondary-container);border-radius:8px;padding:5px 10px;font-size:13px;font-weight:500;margin:3px 3px 0 0}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.seg-chip{min-height:40px;border:1px solid var(--outline);border-radius:20px;padding:6px 14px;font-size:13px;background:transparent;color:var(--on-surface)}
+.seg-chip.on{background:var(--secondary-container);color:var(--on-secondary-container);border-color:transparent;font-weight:700}
+.xpcard{background:var(--grad);color:#fff;box-shadow:var(--shadow)}.xpcard .bar{background:rgba(255,255,255,.25)}.xpcard .bar span{background:#fff}
+.mean{display:grid;grid-template-columns:84px 1fr;gap:8px;align-items:center;margin:6px 0}.mean input{min-height:48px}.mean label{color:var(--on-surface);font-weight:500}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0}
+.stat .b{background:var(--sc-low);border-radius:16px;padding:14px;text-align:center}.stat .n{font-size:32px;font-weight:400;font-family:'Anton',Impact,sans-serif}.stat .l{font-size:12px;color:var(--on-surface-variant)}
+#log{background:var(--sc);border-radius:12px;padding:10px;font:12px/1.45 ui-monospace,monospace;white-space:pre-wrap;word-break:break-word;max-height:24vh;overflow:auto;margin-top:10px;color:var(--on-surface-variant)}
+#log .ok{color:var(--primary)}#log .err{color:var(--error)}
+.banner{background:var(--tertiary-container);color:var(--on-tertiary-container);border-radius:12px;padding:12px 14px;font-size:14px;margin:10px 0}
+[hidden]{display:none!important}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:7;display:flex;background:var(--sc);padding-bottom:env(safe-area-inset-bottom);border-top:1px solid var(--outline-variant)}
+.nav button{flex:1;flex-direction:column;gap:3px;min-height:64px;border-radius:0;color:var(--on-surface-variant);font-size:12px;font-weight:500}
+.nav button .pill{width:60px;height:30px;display:grid;place-items:center;border-radius:16px}
+.nav{backdrop-filter:blur(8px)}.nav button[aria-current=true]{color:var(--primary);font-weight:700}.nav button[aria-current=true] .pill{background:var(--secondary-container)}.nav button[aria-current=true] .icon{fill:var(--primary)}
+.iconbtn{width:44px;height:44px;min-height:44px;padding:0;border-radius:22px;color:var(--on-surface);background:transparent;display:grid;place-items:center}
+.iconbtn:active{background:var(--sc-high)}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:40;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--surface);width:100%;max-width:640px;border-radius:24px 24px 0 0;padding:8px 16px calc(20px + env(safe-area-inset-bottom));max-height:85vh;overflow:auto}
+.sheet .grab{width:36px;height:4px;border-radius:2px;background:var(--outline-variant);margin:8px auto 14px}
+.sheet h3{font-size:15px;color:var(--on-surface-variant);text-transform:uppercase;letter-spacing:.4px;margin:16px 2px 6px}
+.sheet button:not(.seg-chip):not(.segmented button){width:100%;justify-content:flex-start;min-height:52px;border-radius:12px;background:var(--sc-low);margin:4px 0}
+.cardgrid{display:grid;gap:10px}
+@media(min-width:720px){.wrap{max-width:960px}.cardgrid{grid-template-columns:1fr 1fr}.sheet{border-radius:24px;align-self:center;margin:auto}.scrim{align-items:center}}
+@media(min-width:1040px){.cardgrid{grid-template-columns:1fr 1fr 1fr}}
+#run{position:fixed;inset:0;z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:#0b0d10;color:#fff;user-select:none;-webkit-user-select:none;touch-action:manipulation;overflow:hidden}
+#run.on{display:flex}
+#rbig{font-size:min(32vw,210px);font-weight:400;line-height:.9;font-family:'Anton',Impact,sans-serif;display:grid;place-items:center}
+#rbig svg{width:min(56vw,56vh);height:min(56vw,56vh)}
+#rmsg{font-size:22px;font-weight:600;margin-top:12px;padding:0 24px}
+#rleft{position:absolute;top:calc(16px + env(safe-area-inset-top));right:16px;border:2px solid #fff;border-radius:20px;padding:4px 16px;font-size:20px;font-weight:700}
+#rset{position:absolute;top:calc(16px + env(safe-area-inset-top));left:16px;font-size:16px;font-weight:600;opacity:.85}
+#rpods{position:absolute;bottom:96px;display:flex;gap:16px}#rpods .d{width:30px;height:30px;border-radius:50%;border:2px solid #667}
+#rcam{position:absolute;top:calc(16px + env(safe-area-inset-top));left:16px;width:92px;height:70px;border-radius:12px;overflow:hidden;background:#000;display:none}#rcam.on{display:block}#rcam video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+#rstop{position:absolute;bottom:26px;background:rgba(255,255,255,.14);color:#fff;border:1px solid #fff6;border-radius:24px;min-height:52px;padding:0 28px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+#guestview{position:fixed;inset:0;z-index:60;background:#0b0d10;display:none;align-items:center;justify-content:center;touch-action:none;user-select:none}
+#guestview.on{display:flex}
+#gvmsg{color:#fff;font-size:22px;font-weight:700;text-align:center;padding:24px;text-shadow:0 1px 4px rgba(0,0,0,.5)}
+</style><script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
+<script>if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script></head><body>
+
+<div class="appbar wrap" style="max-width:none"><span class="logomark" aria-hidden="true"><svg viewBox="0 0 100 100"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8a5a"/><stop offset="1" stop-color="#f2552c"/></linearGradient></defs><rect width="100" height="100" rx="26" fill="url(#lg)"/><g fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="5" stroke-linecap="round"><path d="M24 50a26 26 0 0 1 10-21"/><path d="M76 50a26 26 0 0 1-10 21"/></g><path d="M57 16 31 55h16l-5 29 28-41H52z" fill="#fff"/></svg></span><h1>React</h1><span class="status" id="status">0 poder</span><button class="iconbtn" id="menubtn" aria-label="Meny"><svg class="icon" viewBox="0 0 24 24"><path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z"/></svg></button><button id="pfbtn" aria-label="Profil" style="width:36px;height:36px;border-radius:18px;background:var(--sc-high);border:none;overflow:hidden;display:grid;place-items:center;font-weight:700;font-size:16px;cursor:pointer;flex:none;padding:0"></button></div>
+
+<main class="wrap">
+  <section id="tab-ovelser">
+    <div id="results"></div>
+    <h2 class="sec">Rutiner</h2><div id="routines"></div><button class="outlined full" id="newroutine">Ny rutine</button>
+    <h2 class="sec">Øvelser</h2><div id="lib"></div>
+  </section>
+
+  <section id="tab-poder" hidden>
+    <div class="banner">Oppsett i Chrome på Android (én gang): åpne <b>chrome://flags</b>, sett <b>Experimental Web Platform features</b> til <b>Enabled</b>, start Chrome på nytt, og tving avslutt BlazePod-appen.</div>
+    <h2 class="sec">Tilkoblede poder</h2><div id="podlist"></div>
+    <button class="filled full" id="add">Legg til pod</button>
+    <button class="tonal full" id="reconnect">Koble til mine poder</button>
+    <button class="outlined full" id="test" disabled>Blink alle for å sjekke</button>
+    <p class="hint">Første gang legger du til hver pod. Senere kobler appen til dem selv når den åpnes.</p>
+    <div id="log"></div>
+  </section>
+
+  <section id="tab-logg" hidden><h2 class="sec">Historikk</h2><div id="hist"></div></section>
+
+  <section id="routineview" hidden>
+    <h2 class="sec" id="rtitle">Ny rutine</h2>
+    <div class="field"><label for="r-name">Navn</label><input id="r-name" maxlength="50" placeholder="For eksempel Padel-oppvarming"></div>
+    <div class="field"><label>Øvelser i rekkefølge</label><div id="r-steps"></div>
+      <div class="two" style="margin-top:8px"><select id="r-add"></select><button class="tonal" id="r-addbtn">Legg til</button></div></div>
+    <div class="field"><label>Pause mellom øvelser</label><div class="segmented" id="r-restmode"><button data-rmode="fixed">Fast tid</button><button data-rmode="manual">Manuell</button></div><p class="hint" id="rmodehint"></p></div>
+    <div class="field" id="r-restwrap"><label>Hvile mellom øvelser (sek)</label><span class="num"><button data-rst="rest,-5">−</button><input id="r-rest" inputmode="numeric"><button data-rst="rest,5">+</button></span></div>
+    <div class="two" style="margin:18px 0 8px"><button class="text" id="r-cancel">Avbryt</button><button class="filled" id="r-save">Lagre</button></div>
+  </section>
+
+  <section id="editview" hidden>
+    <h2 class="sec" id="edtitle">Ny øvelse</h2>
+    <div class="field"><label for="e-name">Navn</label><input id="e-name" maxlength="50" placeholder="For eksempel Box farger"></div>
+    <div class="field"><label for="e-note">Beskrivelse</label><textarea id="e-note" maxlength="300"></textarea></div>
+    <div class="field"><label>Gruppe</label><div id="e-catchips" class="chips"></div></div>
+    <div class="field"><label>Rating</label><div class="stars" id="e-stars"></div></div>
+    <div class="field"><label>Oppsettsbilde</label><div style="display:flex;gap:8px;align-items:center"><div id="e-photo-thumb" style="width:64px;height:48px;border-radius:8px;background:var(--sc-high);overflow:hidden;flex:none"></div><button class="outlined" id="e-photo-btn" style="flex:1">Ta/velg bilde</button><button class="text danger" id="e-photo-rm" hidden>Fjern</button></div><p class="hint">Bilde av hvordan kjeglene står. Vises på øvelseskortet.</p></div>
+    <input id="setup-photo" type="file" accept="image/*" capture="environment" hidden>
+
+    <h2 class="sec">Signaler</h2>
+    <div id="e-cues"></div><div id="meanBox"></div>
+
+    <div class="field"><label>Vis signalet på</label><div class="segmented" id="e-output"><button data-output="screen">Skjerm</button><button data-output="pods">Poder</button><button data-output="both">Begge</button></div><p class="hint" id="outhint"></p></div>
+    <div class="field" id="pcWrap"><label>Pod-farge</label><div class="segmented" id="e-pc"><button data-pc="fast">Fast per kjegle</button><button data-pc="tilfeldig">Tilfeldig</button></div><p class="hint" id="pchint"></p></div>
+    <div class="field" id="litWrap"><label>Tenn mål-poden</label><div class="segmented" id="e-lit"><button data-lit="true">Ja</button><button data-lit="false">Nei</button></div><p class="hint">«Nei» er vanskeligere: les fargen på skjermen og finn riktig kjegle selv.</p></div>
+    <div class="field" id="anchorWrap"><label>Ankerpod (hjem)</label><div class="segmented" id="e-anchor"><button data-anchor="false">Av</button><button data-anchor="true">På</button></div><p class="hint">Etter hver kjegle må du tilbake til ankerpoden og trykke den. Marker én pod som anker i Poder-fanen.</p></div>
+    <div class="field" id="sohWrap"><label>Start økten</label><div class="segmented" id="e-soh"><button data-soh="false">Nedtelling</button><button data-soh="true">Trykk / beveg deg</button></div><p class="hint" id="sohhint"></p></div>
+    <div class="field" id="pnWrap"><label>Poder som trengs</label><span class="num"><button data-st="podsNeeded,-1">−</button><input id="e-podsNeeded" inputmode="numeric"><button data-st="podsNeeded,1">+</button></span><p class="hint">Brukes av hurtigfilteret. Sett til antall kjegler øvelsen er laget for.</p></div>
+    <div class="field" id="twistWrap"><label>Vanskelighet (farger)</label><div class="segmented" id="e-twist"><button data-twist="none">Vanlig</button><button data-twist="word">Ord mot farge</button></div><p class="hint" id="twisthint"></p></div>
+    <div class="field" id="stopWrap"><label for="e-stop">Stå stille når dette vises</label><select id="e-stop"></select><p class="hint">Et «stopp-signal»: ikke trykk når det vises.</p></div>
+    <div class="field" id="camWrap"><label>Reager med</label><div class="segmented" id="e-cam"><button data-cam="false">Trykk på skjerm</button><button data-cam="true">Kamera (bevegelse)</button></div><p class="hint">Kameraet måler når du beveger deg, så du slipper å trykke, og måler hvor rolig du står (ro/stillhet) som statistikk. Krever kameratilgang; eksperimentell.</p></div>
+
+    <h2 class="sec">Overgang</h2>
+    <div class="field"><label>Signalet varer</label><div class="segmented" id="e-mode"><button data-mode="untilTap">Til jeg trykker</button><button data-mode="timed">En viss tid</button></div><p class="hint" id="modehint"></p></div>
+    <div class="two">
+      <div id="showWrap" class="field"><label>Lengde (sek)</label><span class="num"><button data-st="show,-0.5">−</button><input id="e-show" inputmode="decimal"><button data-st="show,0.5">+</button></span></div>
+      <div class="field"><label>Forsinkelse / pause (sek)</label><span class="num"><button data-st="gap,-0.5">−</button><input id="e-gap" inputmode="decimal"><button data-st="gap,0.5">+</button></span></div>
+    </div>
+    <div class="field"><div class="segmented" id="e-rnd"><button data-rnd="false">Fast pause</button><button data-rnd="true">Tilfeldig pause</button></div></div>
+    <div id="gapMaxWrap" class="field" hidden><label>Lengste pause (sek)</label><span class="num"><button data-st="gapMax,-0.5">−</button><input id="e-gapMax" inputmode="decimal"><button data-st="gapMax,0.5">+</button></span></div>
+    <div class="field"><label>Adaptiv vanskelighet</label><div class="segmented" id="e-adapt"><button data-adapt="false">Av</button><button data-adapt="true">På</button></div><p class="hint">Pausen krymper når du reagerer raskt, og øker når du bommer. (Krever poder.)</p></div>
+
+    <h2 class="sec">Varighet</h2>
+    <div class="field"><div class="segmented" id="e-dur"><button data-dur="rounds">Antall signaler</button><button data-dur="time">Tid</button></div></div>
+    <div class="two">
+      <div id="roundsWrap" class="field"><label>Signaler per sett</label><span class="num"><button data-st="rounds,-1">−</button><input id="e-rounds" inputmode="numeric"><button data-st="rounds,1">+</button></span></div>
+      <div id="minsWrap" class="field" hidden><label>Minutter per sett</label><span class="num"><button data-st="mins,-0.5">−</button><input id="e-mins" inputmode="decimal"><button data-st="mins,0.5">+</button></span></div>
+      <div class="field"><label>Sett</label><span class="num"><button data-st="sets,-1">−</button><input id="e-sets" inputmode="numeric"><button data-st="sets,1">+</button></span></div>
+      <div id="restWrap" class="field" hidden><label>Hvile mellom sett (sek)</label><span class="num"><button data-st="rest,-5">−</button><input id="e-rest" inputmode="numeric"><button data-st="rest,5">+</button></span></div>
+      <div class="field"><label>Nedtelling (sek)</label><span class="num"><button data-st="lead,-1">−</button><input id="e-lead" inputmode="numeric"><button data-st="lead,1">+</button></span></div>
+    </div>
+    <div class="field"><label>Lyd</label><div class="segmented" id="e-sound"><button data-sound="av">Av</button><button data-sound="pip">Pip</button><button data-sound="stemme">Stemme</button></div><p class="hint" id="soundhint"></p></div>
+
+    <div class="two" style="margin:18px 0 8px"><button class="text" id="e-cancel">Avbryt</button><button class="filled" id="e-save">Lagre</button></div>
+  </section>
+</main>
+
+<button class="fab" id="fab"><svg class="icon" viewBox="0 0 24 24"><path d="M11 13H5v-2h6V5h2v6h6v2h-6v6h-2z"/></svg>Ny øvelse</button>
+
+<nav class="nav">
+  <button data-tab="ovelser" aria-current="true"><span class="pill"><svg class="icon" viewBox="0 0 24 24"><path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z"/></svg></span>Øvelser</button>
+  <button data-tab="poder"><span class="pill"><svg class="icon" viewBox="0 0 24 24"><path d="M7 7a2 2 0 110 4 2 2 0 010-4zm10 0a2 2 0 110 4 2 2 0 010-4zM7 15a2 2 0 110 4 2 2 0 010-4zm10 0a2 2 0 110 4 2 2 0 010-4z"/></svg></span>Poder</button>
+  <button data-tab="logg"><span class="pill"><svg class="icon" viewBox="0 0 24 24"><path d="M4 20V4h2v14h14v2zM8 16V9h2v7zm4 0V6h2v10zm4 0v-5h2v5z"/></svg></span>Logg</button>
+</nav>
+
+<div id="menu" class="scrim" hidden><div class="sheet" role="dialog" aria-label="Meny">
+  <div class="grab"></div>
+  <h3>Profil</h3>
+  <div id="profilebox"></div>
+  <input id="profile-photo" type="file" accept="image/*" capture="user" hidden>
+  <h3>Kamera</h3>
+  <div class="segmented" id="camface"><button data-face="user">Front</button><button data-face="environment">Bak</button></div>
+  <p class="hint">Brukes til bevegelsesmåling og videoopptak.</p>
+  <h3>Opptak</h3>
+  <div class="segmented" id="rec"><button data-rec="false">Av</button><button data-rec="true">Ta opp video</button></div>
+  <p class="hint">Tar opp video med kameraet mens økten kjører, og lagrer den i historikken for sammenligning. Lav oppløsning for å spare plass.</p>
+  <h3>Tema</h3>
+  <div class="segmented" id="theme"><button data-theme="system">System</button><button data-theme="light">Lys</button><button data-theme="dark">Mørk</button></div>
+  <h3>Poder</h3>
+  <button id="m-add"><svg class="icon" viewBox="0 0 24 24"><path d="M11 13H5v-2h6V5h2v6h6v2h-6v6h-2z"/></svg>Legg til pod</button>
+  <button id="m-reconnect"><svg class="icon" viewBox="0 0 24 24"><path d="M12 6V3L8 7l4 4V8a4 4 0 11-4 4H6a6 6 0 106-6z"/></svg>Koble til mine poder</button>
+  <button id="m-test"><svg class="icon" viewBox="0 0 24 24"><path d="M12 2a7 7 0 00-4 12.7V17a1 1 0 001 1h6a1 1 0 001-1v-2.3A7 7 0 0012 2zM9 20h6v1a1 1 0 01-1 1h-4a1 1 0 01-1-1z"/></svg>Blink alle poder</button>
+  <button id="m-connect"><svg class="icon" viewBox="0 0 24 24"><path d="M7 7h10v2H7zm0 4h10v2H7zm5 4a3 3 0 100 6 3 3 0 000-6z"/></svg>Koble til andre mobiler</button>
+  <h3>Musikk</h3>
+  <button id="m-music"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3v10.55A4 4 0 1014 17V7h4V3z"/></svg><span id="musicname">Velg musikkfil</span></button>
+  <input id="music-file" type="file" accept="audio/*" hidden>
+  <div id="musicctl" hidden style="padding:6px 4px 2px">
+    <label class="small muted">Volum</label><input id="musicvol" type="range" min="0" max="1" step="0.05" value="0.6" style="width:100%;min-height:40px">
+    <div class="segmented" id="musicduck" style="margin-top:6px"><button data-duck="true">Demp under signaler</button><button data-duck="false">Konstant volum</button></div>
+    <p class="hint">Spilles og stoppes med økten. Spotify og systemvolum kan ikke styres fra nettleseren.</p>
+  </div>
+  <h3>Øvelser</h3>
+  <button id="export"><svg class="icon" viewBox="0 0 24 24"><path d="M5 20h14v-2H5zm7-16L6 10h4v4h4v-4h4z"/></svg>Lagre alt til fil</button>
+  <button id="import"><svg class="icon" viewBox="0 0 24 24"><path d="M5 20h14v-2H5zm7-4l6-6h-4V6h-4v4H6z"/></svg>Hent fra fil</button>
+  <input id="imp-file" type="file" accept="application/json,.json" hidden>
+  <p class="hint">«Lagre alt til fil» tar med øvelser, rutiner og historikk, så ingenting forsvinner om du bytter enhet.</p>
+  <button id="m-close" class="outlined" style="margin-top:12px;justify-content:center">Lukk</button>
+</div></div>
+
+<div id="connect" class="scrim" hidden><div class="sheet" role="dialog" aria-label="Koble til">
+  <div class="grab"></div>
+  <h3>Koble til andre mobiler</h3>
+  <p class="hint">Bruk en ekstra mobil eller nettbrett som en «pod» som lyser og registrerer trykk. Begge enheter må ha internett.</p>
+  <div class="segmented" id="connrole" style="margin:8px 0"><button data-role="host" aria-pressed="true">Vert (denne styrer)</button><button data-role="guest">Gjest (signal-enhet)</button></div>
+  <div id="hostpane">
+    <div class="card" style="text-align:center"><div class="small muted">Delingskode</div><div id="hostcode" style="font-size:34px;font-weight:800;letter-spacing:4px;margin:4px 0">— — —</div>
+      <button class="filled" id="makecode" style="justify-content:center;width:100%;min-height:48px">Lag kode</button></div>
+    <p class="small muted">Tilkoblede gjester: <b id="gcount">0</b></p>
+    <p class="hint">Åpne appen på den andre mobilen, velg «Gjest» og skriv inn koden. Gjesten dukker opp som en pod i Poder-lista.</p>
+  </div>
+  <div id="guestpane" hidden>
+    <input id="joincode" inputmode="numeric" maxlength="6" placeholder="6-sifret kode" style="width:100%;font-size:26px;text-align:center;letter-spacing:4px;padding:12px;border-radius:12px;border:1px solid var(--outline);background:var(--surface);color:var(--on-surface)">
+    <button class="filled" id="joinbtn" style="justify-content:center;width:100%;min-height:48px;margin-top:8px">Koble til vert</button>
+    <p id="gueststatus" class="small muted" style="margin-top:8px">Ikke tilkoblet.</p>
+    <p class="hint">Når du er tilkoblet lyser skjermen i fargen verten sender. Trykk hvor som helst på skjermen når den lyser.</p>
+  </div>
+  <button id="conn-close" class="outlined" style="margin-top:12px;justify-content:center">Lukk</button>
+</div></div>
+
+<div id="guestview" hidden><div id="gvmsg">Venter på signal …</div><button id="gvclose" style="position:absolute;top:16px;right:16px;z-index:2;background:rgba(0,0,0,.35);color:#fff;border:none;border-radius:20px;padding:10px 16px;font-size:15px;font-weight:600">✕ Koble fra</button></div>
+
+<div id="run"><div id="rset"></div><div id="rleft"></div><div id="rcam"></div><div id="rbig"></div><div id="rmsg"></div><div id="rpods"></div><button id="rstop">Avslutt</button></div>
+
+<script>
+{
+const UART_SVC='6e400001-b5a3-f393-e0a9-e50e24dcca9e',UART_RX='6e400002-b5a3-f393-e0a9-e50e24dcca9e';
+const COL_SVC='50c97bfa-4cb8-4c84-b745-0e58a0280cd6',COL_CH='50c912a2-4cb8-4c84-b745-0e58a0280cd6';
+const TAP_SVC='50c928bd-4cb8-4c84-b745-0e58a0280cd6',TAP_CH='50c9727e-4cb8-4c84-b745-0e58a0280cd6';
+const COYOTTA=0x09D7;
+const COLORS=[['Rød',255,0,0,'#f5142a'],['Blå',0,0,255,'#0a5cff'],['Grønn',0,255,0,'#00b84a'],['Gul',255,210,0,'#ffd200'],['Lilla',150,40,230,'#9628e6'],['Oransje',255,110,0,'#ff6e00'],['Svart',8,8,8,'#111'],['Grå',120,120,120,'#808080']];
+const ARROWS=[['Fram',0],['Høyre',90],['Bak',180],['Venstre',270],['Fram-høyre',45],['Bak-høyre',135],['Bak-venstre',225],['Fram-venstre',315]];
+const NUMS=[1,2,3,4,5,6,7,8].map(n=>[String(n),n]);
+const SHAPES=[['Sirkel','circle'],['Trekant','20,3 37,36 3,36'],['Firkant','rect'],['Rombe','20,2 38,20 20,38 2,20'],['Femkant','20,3 37,16 30,37 10,37 3,16'],['Sekskant','11,5 29,5 38,20 29,35 11,35 2,20'],['Åttekant','13,3 27,3 37,13 37,27 27,37 13,37 3,27 3,13'],['Stjerne','20,2 25,15 39,15 28,24 32,38 20,29 8,38 12,24 1,15 15,15']];
+const CAT={c:COLORS,a:ARROWS,n:NUMS,s:SHAPES};const CATS=[['c','Farger'],['a','Piler'],['n','Tall'],['s','Former']];
+const $=i=>document.getElementById(i),logEl=$('log');
+const log=(m,c='')=>{const t=new Date().toLocaleTimeString('nb-NO');logEl.innerHTML+=`<span class="${c}">${t}  ${m}</span>\n`;logEl.scrollTop=logEl.scrollHeight};
+const nf=n=>String(+(+n).toFixed(2)).replace('.',',');const clamp=(v,a,z)=>Math.min(z,Math.max(a,v));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const arrowSvg=(deg,fill)=>`<svg viewBox="0 0 40 40" width="100%" height="100%"><path transform="rotate(${deg} 20 20)" d="M20 3 36 20H26v17H14V20H4z" fill="${fill}"/></svg>`;
+function shapeSvg(i,fill){const s=SHAPES[i][1],inner=s==='circle'?'<circle cx="20" cy="20" r="18"/>':s==='rect'?'<rect x="3" y="3" width="34" height="34" rx="3"/>':`<polygon points="${s}"/>`;return `<svg viewBox="0 0 40 40" width="100%" height="100%" fill="${fill}">${inner}</svg>`}
+const tok=(k,i)=>k+i;const tcat=t=>t[0],tidx=t=>+t.slice(1);
+const tokName=t=>CAT[tcat(t)][tidx(t)][0];
+function glyph(t,fill){const k=tcat(t),i=tidx(t);fill=fill||'var(--on-surface)';
+  return k==='c'?`<span class="glyph"><span style="display:inline-block;width:26px;height:26px;border-radius:50%;background:${COLORS[i][4]};border:1px solid var(--outline-variant)"></span></span>`
+   :k==='a'?`<span class="glyph">${arrowSvg(ARROWS[i][1],fill)}</span>`
+   :k==='n'?`<span class="glyph">${NUMS[i][0]}</span>`:`<span class="glyph">${shapeSvg(i,fill)}</span>`}
+
+/* ---------- BLE ---------- */
+function authSuffix(mfr){if(mfr.length<5)throw new Error('kode for kort');
+  const tail=mfr.slice(mfr.length-5),off=tail[0],arr=tail.slice(1);const poly=(0xEDB88321+(off%50))>>>0;let crc=0xFFFFFFFF>>>0;
+  for(const b of arr){crc=(crc^b)>>>0;for(let j=0;j<8;j++)crc=(crc&1)?((crc>>>1)^poly)>>>0:(crc>>>1)>>>0;}
+  crc=(crc^0xFFFFFFFF)>>>0;crc=(crc+((crc<<3)>>>0))>>>0;crc=(crc^(crc>>>11))>>>0;crc=(crc+((crc<<15)>>>0))>>>0;
+  return new Uint8Array([crc&255,(crc>>>8)&255,(crc>>>16)&255,(crc>>>24)&255]);}
+const authPayload=mfr=>new Uint8Array([0x73,0x65,0x61,...authSuffix(mfr)]);
+const encColor=(r,g,b,o)=>o?new Uint8Array([g,b,r,1]):new Uint8Array([g,b,r]);
+let pods=[],onTapGlobal=null;
+async function readMfr(dev){if(dev._mfr)return dev._mfr;if(!dev.watchAdvertisements)throw new Error('watchAdvertisements mangler — slå på Chrome-flagget');
+  return new Promise((ok,no)=>{let done=false;const on=ev=>{const dv=ev.manufacturerData&&ev.manufacturerData.get(COYOTTA);
+    if(dv&&!done){done=true;dev.removeEventListener('advertisementreceived',on);dev._mfr=new Uint8Array(dv.buffer,dv.byteOffset,dv.byteLength);ok(dev._mfr)}};
+    dev.addEventListener('advertisementreceived',on);dev.watchAdvertisements().catch(e=>{dev.removeEventListener('advertisementreceived',on);no(e)});
+    setTimeout(()=>{if(!done){dev.removeEventListener('advertisementreceived',on);no(new Error('ingen reklamepakke på 12 s'))}},12000);})}
+function parseTap(dv){const b=[];for(let i=0;i<dv.byteLength;i++)b.push(dv.getUint8(i));return{state:b[0],ms:b[1]|b[2]<<8|b[3]<<16|b[4]<<24}}
+const CM='podtrener.colors.v1';let colorMap={};try{colorMap=JSON.parse(localStorage.getItem(CM))||{}}catch{}
+const saveColors=()=>{try{localStorage.setItem(CM,JSON.stringify(colorMap))}catch{}};
+const AK='podtrener.anchor.v1';let anchorId='';try{anchorId=localStorage.getItem(AK)||''}catch{}
+const saveAnchor=()=>{try{localStorage.setItem(AK,anchorId)}catch{}};
+async function bringUp(dev){
+  if(pods.some(p=>p.dev.id===dev.id&&p.server&&p.server.connected))return false;
+  log('Kobler til '+(dev.name||'pod')+' …');
+  const mfr=await readMfr(dev);const server=await dev.gatt.connect();
+  const uart=await server.getPrimaryService(UART_SVC),rx=await uart.getCharacteristic(UART_RX);await rx.writeValue(authPayload(mfr));
+  const ts=await server.getPrimaryService(TAP_SVC),tapCh=await ts.getCharacteristic(TAP_CH);
+  if(!(dev.id in colorMap))colorMap[dev.id]=Object.keys(colorMap).length%4,saveColors();
+  const pod={dev,server,colCh:null,tapCh,idx:pods.length,color:colorMap[dev.id]};
+  tapCh.addEventListener('characteristicvaluechanged',e=>{const{state,ms}=parseTap(e.target.value);if(onTapGlobal)onTapGlobal(pod.idx,state,ms)});
+  await tapCh.startNotifications();const cs=await server.getPrimaryService(COL_SVC);pod.colCh=await cs.getCharacteristic(COL_CH);
+  dev.addEventListener('gattserverdisconnected',()=>{pods=pods.filter(p=>p!==pod);log('Pod koblet fra','err');renderPods()},{once:true});
+  pods.push(pod);await setColor(pod,pod.color);setTimeout(()=>off(pod),600);log('Pod tilkoblet','ok');renderPods();return true;}
+async function addPod(){if(!navigator.bluetooth){log('navigator.bluetooth mangler. Åpne i Chrome på Android, ikke inne i en annen app.','err');return}
+  try{log('Velg en pod …');const dev=await navigator.bluetooth.requestDevice({filters:[{namePrefix:'BlazePod'}],optionalServices:[UART_SVC,COL_SVC,TAP_SVC],optionalManufacturerData:[COYOTTA]});
+    if(pods.some(p=>p.dev.id===dev.id)){log('Den er allerede lagt til','err');return}await bringUp(dev);}catch(e){log('Feil: '+(e.message||e),'err')}}
+async function reconnectKnown(auto){
+  if(!navigator.bluetooth||!navigator.bluetooth.getDevices){if(!auto)log('Nettleseren husker ikke poder ennå. Slå på Chrome-flagget og legg til poder.','err');return}
+  let devs=[];try{devs=await navigator.bluetooth.getDevices()}catch(e){if(!auto)log('Feil: '+(e.message||e),'err');return}
+  const mine=devs.filter(d=>/BlazePod/i.test(d.name||'')&&!pods.some(p=>p.dev.id===d.id));
+  if(!mine.length){if(!auto)log('Ingen lagrede poder. Trykk «Legg til pod».','');return}
+  log('Kobler til '+mine.length+' lagret(e) pod(er) …');for(const d of mine){try{await bringUp(d)}catch(e){log((d.name||'pod')+': '+(e.message||e),'err')}}}
+async function setColor(pod,ci,o){if(pod.remote){try{pod.conn.send({t:'color',ci})}catch{}return}const[,r,g,b]=COLORS[ci];const d=encColor(r,g,b,o);try{pod.colCh.writeValueWithoutResponse?await pod.colCh.writeValueWithoutResponse(d):await pod.colCh.writeValue(d)}catch(e){log('Fargefeil: '+e.message,'err')}}
+async function off(pod){if(pod.remote){try{pod.conn.send({t:'off'})}catch{}return}const d=new Uint8Array([0,0,0]);try{pod.colCh.writeValueWithoutResponse?await pod.colCh.writeValueWithoutResponse(d):await pod.colCh.writeValue(d)}catch{}}
+const connected=()=>pods.filter(p=>p.server&&p.server.connected);
+function renderPods(){const list=$('podlist');list.innerHTML='';
+  connected().forEach((p,i)=>{p.idx=i;const el=document.createElement('div');el.className='pod';
+    el.innerHTML=`<span class="big" style="background:${COLORS[p.color][4]}"></span><span class="nm">${p.remote?'📱 Gjest '+(i+1):'Pod '+(i+1)}</span><span class="ad">${esc(p.remote?'mobil':p.dev.id.slice(0,8))}</span>`;
+    const b=document.createElement('button');b.className='tonal';b.textContent=COLORS[p.color][0];b.style.minHeight='44px';
+    b.onclick=async()=>{p.color=(p.color+1)%6;colorMap[p.dev.id]=p.color;saveColors();await setColor(p,p.color);setTimeout(()=>off(p),500);renderPods()};
+    const ab=document.createElement('button');const isA=anchorId===p.dev.id;ab.className=isA?'filled':'outlined';ab.textContent=isA?'⚓ Anker':'Anker';ab.style.minHeight='44px';
+    ab.onclick=()=>{anchorId=isA?'':p.dev.id;saveAnchor();renderPods()};
+    el.appendChild(b);el.appendChild(ab);list.appendChild(el)});
+  if(!connected().length)list.innerHTML='<p class="muted">Ingen poder tilkoblet ennå.</p>';
+  const n=connected().length;$('test').disabled=!n;$('status').textContent=n+' pod'+(n===1?'':'er');renderLib();}
+async function blinkAll(){for(const p of connected())await setColor(p,p.color);await new Promise(r=>setTimeout(r,700));for(const p of connected())await off(p);log('Blinket '+connected().length+' pod(er)')}
+
+/* ---------- library ---------- */
+const NOGRP='Uten gruppe';
+const DEF={name:'',note:'',cats:[],stars:0,photo:'',podsNeeded:0,cues:['c0','c1','c2'],mean:{},output:'pods',lit:true,podColor:'fast',anchor:false,startOnHit:false,adaptive:false,camera:false,twist:'none',stop:'',mode:'untilTap',show:1.5,gap:3,rnd:false,gapMax:5,durType:'rounds',rounds:20,mins:1,sets:1,rest:30,lead:5,sound:'av'};
+const normEx=x=>{const e={...DEF,...x};if(!Array.isArray(e.cats))e.cats=e.cat?[e.cat]:[];delete e.cat;return e};
+const catsOf=e=>(e.cats&&e.cats.length)?e.cats:[];
+const SEEDCAT={s1:'BlazePod',s2:'BlazePod',s3:'BlazePod',s4:'BlazePod',s5:'Skjerm',s6:'Skjerm',s7:'Skjerm',s8:'Kombo',p1:'Padel',p2:'Padel',p3:'Padel',p4:'Padel'};
+const SEEDPODS={s1:4,s2:1,s3:4,s4:1,s8:2,p1:4,p2:3,p3:2,p4:1};
+const SEED=[
+ {id:'s1',name:'Tank tap-agility',note:'Fire poder foran deg. Trykk den som lyser, ny etter 1 sekund. 10 treff.',output:'pods',mode:'untilTap',gap:1,durType:'rounds',rounds:10},
+ {id:'s2',name:'Squash-reaksjon',note:'Én pod. Lyser i opptil 5 sekunder – trykk før den slukker. 45 sekunder.',output:'pods',mode:'timed',show:5,gap:0.3,durType:'time',mins:0.75},
+ {id:'s3',name:'Fartshekker',note:'Fire poder på rad. Treff eller bom innen 2,5 sekunder. 30 sekunder.',output:'pods',mode:'timed',show:2.5,gap:0.3,durType:'time',mins:0.5},
+ {id:'s4',name:'Venstre/høyre-balanse',note:'Én pod i hoftehøyde. Trykk når den lyser, ny etter et halvt sekund. 30 sekunder.',output:'pods',mode:'untilTap',gap:0.5,durType:'time',mins:0.5},
+ {id:'s5',name:'Overhead (skjerm)',note:'Farger på mobilskjermen. Løp til kjeglen med fargen. Krever ingen poder.',cues:['c0','c1','c2'],output:'screen',mode:'timed',show:0.5,gap:6,durType:'rounds',rounds:20},
+ {id:'s6',name:'Ord mot farge',note:'Skjermen viser navnet på en farge i en annen farge. Følg fargen, ikke ordet.',cues:['c0','c1','c2','c3'],output:'screen',twist:'word',mode:'timed',show:1,gap:4,rnd:true,gapMax:6,durType:'rounds',rounds:20},
+ {id:'s7',name:'Box farger',note:'Farger og piler på skjermen, 2,5 sek hver med et halvt sekunds pause. 10 runder.',cues:['c3','c1','c2','c0','a4','a7','a5','a6'],output:'screen',mode:'timed',show:2.5,gap:0.5,durType:'rounds',rounds:10,sets:1,rest:30},
+ {id:'s8',name:'Farge-kjegler kombo',note:'Skjermen viser en farge, og kjeglen med samme farge lyser. Løp dit og trykk.',output:'both',lit:true,mode:'untilTap',gap:2,durType:'rounds',rounds:16},
+ {id:'p1',name:'Hjørnefarger (Stroop)',note:'Fargede kjegler i de fire hjørnene. Skjermen viser et fargenavn skrevet i en annen farge – løp til kjeglen som matcher fargen, ikke ordet.',cues:['c0','c1','c2','c3'],output:'both',lit:false,twist:'word',mode:'timed',show:1.5,gap:1,durType:'rounds',rounds:16},
+ {id:'p2',name:'3-kjegler reaktiv',note:'Tre kjegler: venstre, høyre og senter foran. Reager på kjeglen som lyser og trykk den.',output:'pods',mode:'untilTap',gap:1,rnd:true,gapMax:2.5,durType:'rounds',rounds:12},
+ {id:'p3',name:'Fargekjegle-sprint',note:'Som når en trener roper en farge: skjermen viser fargen og kjeglen lyser. Sprint dit og trykk.',output:'both',lit:true,mode:'untilTap',gap:2,rnd:true,gapMax:3.5,durType:'time',mins:1},
+ {id:'p4',name:'Split-step reaksjon',note:'Stå i split-step. Reager så fort en kjegle lyser, trykk og tilbake. Tilfeldig pause så du ikke kan time den.',output:'pods',mode:'timed',show:1.2,gap:1,rnd:true,gapMax:2.5,durType:'time',mins:1},
+].map(x=>normEx({...x,cats:x.cats||(SEEDCAT[x.id]?[SEEDCAT[x.id]]:[]),podsNeeded:x.podsNeeded!=null?x.podsNeeded:(SEEDPODS[x.id]||(x.output!=='screen'?1:0))}));
+const LS='podtrener.lib.v3';
+function loadLib(){try{const v=JSON.parse(localStorage.getItem(LS));if(Array.isArray(v))return v.map(normEx)}catch{}return SEED.map(x=>({...x}))}
+let lib=loadLib();const saveLib=()=>{try{localStorage.setItem(LS,JSON.stringify(lib))}catch{}};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const OUT={screen:'Skjerm',pods:'Poder',both:'Skjerm + poder'};
+function sumOf(e){const dur=(e.durType==='time'?nf(e.mins)+' min':e.rounds+' signaler')+(e.sets>1?' × '+e.sets+' sett':'');
+  const sig=e.mode==='timed'?'lengde '+nf(e.show)+' s':'til trykk';return `${OUT[e.output]} · ${dur} · ${sig} · pause ${e.rnd?nf(e.gap)+'–'+nf(e.gapMax):nf(e.gap)} s`;}
+function podIcons(e){const need=needOf(e);
+  if(e.output==='screen')return `<div class="podrow"><svg class="pico" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/></svg><span class="small muted">Kun skjerm</span></div>`;
+  return `<div class="podrow">`+Array.from({length:Math.min(need,8)},()=>'<svg class="pico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4" fill="var(--surface)"/></svg>').join('')+`<span class="small muted">${need} pod${need>1?'er':''}</span></div>`}
+function cueStrip(e){const toks=e.output==='pods'?['c0','c1','c2','c3']:(e.cues.length?e.cues:['c0']);
+  return '<div class="strip">'+toks.slice(0,8).map(t=>`<span class="sg">${glyph(t,'var(--on-surface)')}</span>`).join('')+'</div>'}
+function starRow(e){let s='';for(let i=1;i<=5;i++)s+=`<button class="star" data-star="${e.id}:${i}" aria-label="${i} stjerner">${i<=e.stars?'★':'☆'}</button>`;return `<div class="stars">${s}</div>`}
+function catOrder(c){return ['Padel','BlazePod','Skjerm','Kombo'].indexOf(c)+1||99}
+let fitFilter=false,openGroups=new Set();
+const needOf=e=>e.output==='screen'?0:(e.podsNeeded||1);
+function renderLib(){const box=$('lib'),n=connected().length;
+  const filt=`<div class="chips" style="margin:0 0 6px"><button class="seg-chip ${fitFilter?'':'on'}" data-filter="all">Alle</button><button class="seg-chip ${fitFilter?'on':''}" data-filter="fit">Passer nå (${n} pod${n===1?'':'er'})</button></div>`;
+  if(!lib.length){box.innerHTML=filt+'<p class="muted">Ingen øvelser ennå. Trykk «Ny øvelse».</p>';return}
+  let items=lib.slice();if(fitFilter)items=items.filter(e=>needOf(e)<=n);
+  const tagset=new Set();let hasUn=false;items.forEach(e=>{const cs=catsOf(e);if(cs.length)cs.forEach(c=>tagset.add(c));else hasUn=true});
+  const groups=[...tagset].sort((a,b)=>a.localeCompare(b,'nb'));if(hasUn)groups.push(NOGRP);
+  if(!groups.length){box.innerHTML=filt+'<p class="muted">Ingen øvelser passer antallet tilkoblede poder.</p>';return}
+  box.innerHTML=filt+groups.map(cat=>{const its=items.filter(e=>{const cs=catsOf(e);return cat===NOGRP?cs.length===0:cs.includes(cat)}).sort((a,b)=>b.stars-a.stars||a.name.localeCompare(b.name,'nb'));
+    const ren=cat===NOGRP?'':`<button class="text grpbtn" data-grp="${esc(cat)}" aria-label="Endre gruppe">✎</button>`;
+    return `<details class="grp" data-cat="${esc(cat)}" ${openGroups.has(cat)?'open':''}><summary><span class="caret">▸</span><span>${esc(cat)}</span><span class="cnt">${its.length}</span>${ren}</summary><div class="cardgrid">`+its.map(e=>cardHtml(e,n)).join('')+'</div></details>'}).join('');
+  box.querySelectorAll('[data-ph]').forEach(el=>mediaUrl(el.dataset.ph).then(u=>{if(u){el.style.backgroundImage='url('+u+')';el.style.backgroundSize='cover';el.style.backgroundPosition='center'}}));}
+function cardHtml(e,n){const need=needOf(e),dis=need>n;const tags=catsOf(e);const hero=!!e.photo;
+  return `<div class="card${hero?' hascover':''}">${hero?`<div class="cover" data-ph="${e.photo}"><h3 class="cover-title">${esc(e.name)}</h3></div>`:''}<div class="cardhead">${hero?'':`<h3>${esc(e.name)}</h3>`}<div class="hd-right">${starRow(e)}
+    <details class="menu"><summary aria-label="Flere valg">⋮</summary><div class="pop"><button data-edit="${e.id}">✎ Endre</button><button data-copy="${e.id}">⧉ Kopier</button><button class="danger" data-del="${e.id}">🗑 Slett</button></div></details></div></div>
+    <div class="meta">${sumOf(e)}</div>${podIcons(e)}${cueStrip(e)}${tags.length>1?'<div class="chips" style="margin:4px 0">'+tags.map(t=>`<span class="chip">${esc(t)}</span>`).join('')+'</div>':''}${e.note?`<p class="small muted">${esc(e.note)}</p>`:''}
+    ${dis?`<p class="small" style="color:var(--error)">Trenger ${need} poder – ${n} tilkoblet.</p>`:''}
+    <button class="filled start" data-run="${e.id}" ${dis?'disabled':''}><svg class="icon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>${dis?'Trenger '+need+' poder':'Start'}</button></div>`;}
+
+/* ---------- routines ---------- */
+const RL='podtrener.routines.v1';
+function loadRoutines(){try{const v=JSON.parse(localStorage.getItem(RL));if(Array.isArray(v))return v}catch{}
+  return [{id:'r1',name:'Padel-oppvarming',steps:[{ex:'p2',reps:1},{ex:'s5',reps:1},{ex:'p3',reps:1}],rest:20,restMode:'fixed'},
+    {id:'r2',name:'Skarphet før kamp',steps:[{ex:'p3',reps:2},{ex:'p1',reps:1}],rest:30,restMode:'fixed'},
+    {id:'r3',name:'Utholdenhet',steps:[{ex:'p4',reps:3}],rest:45,restMode:'fixed'}]}
+let routines=loadRoutines();const saveRoutines=()=>{try{localStorage.setItem(RL,JSON.stringify(routines))}catch{}};
+const stepObj=s=>typeof s==='string'?{ex:s,reps:1}:{ex:s.ex,reps:s.reps||1};
+function renderRoutines(){const box=$('routines'),n=connected().length;
+  box.innerHTML=routines.length?'<div class="cardgrid">'+routines.map(r=>{const ss=r.steps.map(stepObj);const names=ss.map(s=>{const e=lib.find(x=>x.id===s.ex);return e?e.name+(s.reps>1?' ×'+s.reps:''):null}).filter(Boolean);
+    const need=Math.max(0,...ss.map(s=>{const e=lib.find(x=>x.id===s.ex);return e?needOf(e):0}));const dis=need>n;
+    return `<div class="card"><div class="cardhead"><h3>${esc(r.name)}</h3><div class="hd-right">
+    <details class="menu"><summary aria-label="Flere valg">⋮</summary><div class="pop"><button data-redit="${r.id}">✎ Endre</button><button class="danger" data-rdel="${r.id}">🗑 Slett</button></div></details></div></div>
+    <div class="meta">${names.length} øvelser · ${r.restMode==='manual'?'manuell pause':'hvile '+r.rest+' s'}${need?' · trenger '+need+' pod'+(need>1?'er':''):''}</div>
+    <p class="small muted">${esc(names.join(' → '))||'Ingen øvelser'}</p>${dis?`<p class="small" style="color:var(--error)">Trenger ${need} poder – ${n} tilkoblet.</p>`:''}
+    <button class="filled start" data-rrun="${r.id}" ${dis||!names.length?'disabled':''}><svg class="icon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Start</button></div>`}).join('')+'</div>'
+    :'<p class="muted small">Ingen rutiner ennå. En rutine kjører flere øvelser etter hverandre.</p>';}
+let edR=null;
+function openRoutine(r){edR=JSON.parse(JSON.stringify({id:'',name:'',steps:[],rest:30,restMode:'fixed',...r}));edR.steps=edR.steps.map(stepObj);$('rtitle').textContent=r.id?'Endre rutine':'Ny rutine';
+  $('r-name').value=edR.name;$('r-rest').value=edR.rest;$('r-add').innerHTML=lib.map(e=>`<option value="${e.id}">${esc(e.name)}</option>`).join('');
+  syncR();renderSteps();show('routineview');scrollTo(0,0)}
+function syncR(){document.querySelectorAll('#r-restmode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.rmode===edR.restMode));
+  $('r-restwrap').hidden=edR.restMode==='manual';$('rmodehint').textContent=edR.restMode==='manual'?'Økten venter til du trykker «fortsett» (eller en pod) mellom øvelsene.':'Fast hvile mellom øvelsene.'}
+function renderSteps(){$('r-steps').innerHTML=edR.steps.length?edR.steps.map((s,i)=>{const e=lib.find(x=>x.id===s.ex);
+  return `<div class="card" style="padding:10px;margin:6px 0"><div style="font-weight:600;margin-bottom:6px">${i+1}. ${esc(e?e.name:'(slettet)')}</div>
+   <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span class="small muted">Antall:</span>
+   <button class="outlined" data-sreps="${i},-1" style="min-height:40px;padding:6px 12px">−</button><b>${s.reps}×</b><button class="outlined" data-sreps="${i},1" style="min-height:40px;padding:6px 12px">+</button>
+   <span style="flex:1"></span><button class="text" data-up="${i}" ${i===0?'disabled':''}>↑</button><button class="text" data-down="${i}" ${i===edR.steps.length-1?'disabled':''}>↓</button><button class="text danger" data-rm="${i}">✕</button></div></div>`}).join(''):'<p class="muted small">Legg til øvelser under.</p>'}
+
+/* ---------- history ---------- */
+const HL='podtrener.hist.v1';let hist=[];try{hist=JSON.parse(localStorage.getItem(HL))||[]}catch{}
+const saveHist=()=>{try{localStorage.setItem(HL,JSON.stringify(hist.slice(0,100)))}catch{}};
+/* media store (IndexedDB) */
+const idb=(()=>{let dbp;const open=()=>dbp||(dbp=new Promise((res,rej)=>{try{const r=indexedDB.open('podtrener',1);r.onupgradeneeded=()=>r.result.createObjectStore('media');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}));
+ return{async put(id,blob){try{const db=await open();return await new Promise((res,rej)=>{const t=db.transaction('media','readwrite');t.objectStore('media').put(blob,id);t.oncomplete=()=>res(id);t.onerror=()=>rej(t.error)})}catch{return null}},
+  async get(id){try{const db=await open();return await new Promise(res=>{const t=db.transaction('media','readonly');const q=t.objectStore('media').get(id);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})}catch{return null}},
+  async del(id){try{const db=await open();await new Promise(res=>{const t=db.transaction('media','readwrite');t.objectStore('media').delete(id);t.oncomplete=()=>res();t.onerror=()=>res()})}catch{}}}})();
+const urlCache={},mid=()=>'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+async function mediaUrl(id){if(!id)return null;if(urlCache[id])return urlCache[id];const b=await idb.get(id);if(!b)return null;const u=URL.createObjectURL(b);urlCache[id]=u;return u}
+// krymper et bilde til maks ~800px og JPEG for å spare plass
+function shrinkImage(file,max=800,q=.72){return new Promise(res=>{try{const img=new Image();const url=URL.createObjectURL(file);img.onload=()=>{let{width:w,height:h}=img;if(w>max||h>max){if(w>=h){h=Math.round(h*max/w);w=max}else{w=Math.round(w*max/h);h=max}}const cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(img,0,0,w,h);URL.revokeObjectURL(url);cv.toBlob(b=>res(b||file),'image/jpeg',q)};img.onerror=()=>{URL.revokeObjectURL(url);res(file)};img.src=url}catch{res(file)}})}
+/* profiles */
+const PF='podtrener.profiles.v1',AP='podtrener.active';
+let profiles=[];try{profiles=JSON.parse(localStorage.getItem(PF))||[]}catch{}
+if(!Array.isArray(profiles)||!profiles.length)profiles=[{id:uid(),name:'Spiller 1',photo:''}];
+let activeId=localStorage.getItem(AP)||profiles[0].id;if(!profiles.some(p=>p.id===activeId))activeId=profiles[0].id;
+const saveProfiles=()=>{try{localStorage.setItem(PF,JSON.stringify(profiles));localStorage.setItem(AP,activeId)}catch{}};
+const activeProfile=()=>profiles.find(p=>p.id===activeId)||profiles[0];
+/* baseline (per profil + øvelse) */
+const BL='podtrener.baseline.v1';let baselines={};try{baselines=JSON.parse(localStorage.getItem(BL))||{}}catch{}
+const saveBaselines=()=>{try{localStorage.setItem(BL,JSON.stringify(baselines))}catch{}};
+const exKey=e=>e.id||('name:'+e.name);
+function getBaseline(e){const m=baselines[activeId];return m?m[exKey(e)]:null}
+function setBaseline(e,res){(baselines[activeId]=baselines[activeId]||{})[exKey(e)]={avg:res.avg,best:res.best,reps:res.reps,at:Date.now()};saveBaselines()}
+function clearBaseline(e){const m=baselines[activeId];if(m){delete m[exKey(e)];saveBaselines()}}
+/* gamification (per profile) */
+const GMS='podtrener.games.v1';let games={};try{games=JSON.parse(localStorage.getItem(GMS))||{}}catch{}
+function curGame(){return games[activeId]||(games[activeId]={xp:0,streak:0,lastDay:'',sessions:0,badges:[]})}
+let game=curGame();
+const saveGame=()=>{try{games[activeId]=game;localStorage.setItem(GMS,JSON.stringify(games))}catch{}};
+const LEVELSTEP=500,level=()=>Math.floor(game.xp/LEVELSTEP)+1;
+const BADGES={start:'🎯 Første økt',uke:'🔥 7 dager på rad',proff:'🏆 50 økter',lyn:'⚡ Under 0,5 s',hundre:'💯 100 økter'};
+function awardXp(res,rec){let pts=res.reps*10;if(res.times.length)pts+=Math.round(Math.max(0,1.5-res.avg/1000)*20*res.times.length);if(rec)pts+=50;pts=Math.max(5,pts);
+  game.xp+=pts;game.sessions++;
+  const today=new Date().toLocaleDateString('sv'),y=new Date(Date.now()-864e5).toLocaleDateString('sv');
+  if(game.lastDay!==today){game.streak=game.lastDay===y?game.streak+1:1;game.lastDay=today}
+  const add=b=>{if(!game.badges.includes(b))game.badges.push(b)};
+  add('start');if(game.streak>=7)add('uke');if(game.sessions>=50)add('proff');if(game.sessions>=100)add('hundre');if(res.best&&res.best<500)add('lyn');
+  saveGame();return pts}
+function gameCard(){const lvl=level(),into=game.xp%LEVELSTEP;
+  return `<div class="card xpcard"><div style="display:flex;justify-content:space-between;align-items:baseline"><h3>Nivå ${lvl}</h3><span class="small">${game.xp} XP</span></div>
+  <div class="bar"><span style="width:${Math.round(into/LEVELSTEP*100)}%"></span></div>
+  <p class="small">🔥 ${game.streak} ${game.streak===1?'dag':'dager'} på rad · ${game.sessions} økter · ${LEVELSTEP-into} XP til nivå ${lvl+1}</p>
+  ${game.badges.length?'<div style="margin-top:6px">'+game.badges.map(b=>`<span class="chip">${BADGES[b]||b}</span>`).join('')+'</div>':''}</div>`}
+function renderHist(){const box=$('hist');const mine=hist.filter(h=>(h.profileId||profiles[0].id)===activeId);
+  if(!mine.length){box.innerHTML=gameCard()+'<p class="muted">Ingen økter ennå. Resultatene dine lagres her etter hver øvelse.</p>';return}
+  const groups={};for(const h of mine){const k=h.exId||h.name;(groups[k]=groups[k]||{name:h.name,items:[]}).items.push(h)}
+  const arr=Object.values(groups).sort((a,b)=>b.items[0].at-a.items[0].at);
+  box.innerHTML=gameCard()+'<div class="cardgrid">'+arr.map(g=>{const chrono=g.items.slice().reverse();const avgs=chrono.filter(h=>h.avg).map(h=>h.avg);
+    const bestAvg=avgs.length?Math.min(...avgs):0,bestOne=Math.min(...g.items.filter(h=>h.best).map(h=>h.best).concat(1e9));
+    const last=g.items[0];
+    return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:start;gap:8px"><h3>${esc(g.name)}</h3><span class="meta">${g.items.length} økt${g.items.length>1?'er':''}</span></div>
+    <p class="small muted">Sist: ${new Date(last.at).toLocaleDateString('nb-NO',{day:'numeric',month:'short'})} — ${last.reps} treff${last.avg?', snitt '+nf(last.avg/1000)+' s':''}</p>
+    ${avgs.length>1?`<div class="small muted">Utvikling (snitt per økt, eldst → nyest)${spark(avgs,Math.min(260,40+avgs.length*22),34)}</div>`:''}
+    ${bestAvg?`<p class="small"><b>Beste snitt:</b> ${nf(bestAvg/1000)} s${bestOne<1e9?' · beste enkelttreff: '+nf(bestOne/1000)+' s':''}</p>`:''}
+    ${(()=>{const bl=(baselines[activeId]||{})[last.exId||('name:'+g.name)];if(!bl)return'';const base=bl.avg?nf(bl.avg/1000)+' s snitt':bl.reps+' treff';let d='';if(bl.avg&&last.avg){const x=last.avg-bl.avg;d=` (sist ${x<0?'−':'+'}${nf(Math.abs(x)/1000)} s)`}return`<p class="small" style="color:var(--primary)"><b>Baseline:</b> ${base}${d}</p>`})()}
+    ${g.items.find(h=>h.video)?'<button class="tonal" data-vid="'+g.items.find(h=>h.video).video+'" style="min-height:40px;margin-top:6px">▶ Se siste video</button>':''}</div>`}).join('')+'</div>'
+    +'<button class="text danger full" id="clearhist">Tøm historikk for '+esc(activeProfile().name)+'</button>';
+  box.querySelectorAll('[data-vid]').forEach(b=>b.onclick=()=>playVideo(b.dataset.vid));
+  const c=$('clearhist');if(c)c.onclick=()=>{if(confirm('Tømme historikk for '+activeProfile().name+'?')){hist=hist.filter(h=>(h.profileId||profiles[0].id)!==activeId);saveHist();renderHist()}}}
+
+/* ---------- editor ---------- */
+let ed=null;
+function openEd(e){ed=JSON.parse(JSON.stringify({...DEF,...e}));$('edtitle').textContent=e.id?'Endre øvelse':'Ny øvelse';
+  $('e-name').value=ed.name;$('e-note').value=ed.note;
+  renderCatChips();renderEdStars();renderEdPhoto();
+  ['show','gap','gapMax','rounds','mins','sets','rest','lead','podsNeeded'].forEach(k=>$('e-'+k).value=['rounds','sets','rest','lead','podsNeeded'].includes(k)?ed[k]:nf(ed[k]));
+  renderCues();syncEd();show('editview');scrollTo(0,0);}
+function renderEdStars(){let s='';for(let i=1;i<=5;i++)s+=`<button class="star" data-edstar="${i}">${i<=ed.stars?'★':'☆'}</button>`;$('e-stars').innerHTML=s}
+function renderEdPhoto(){const t=$('e-photo-thumb');t.innerHTML='';$('e-photo-rm').hidden=!ed.photo;if(ed.photo)mediaUrl(ed.photo).then(u=>{if(u)t.innerHTML='<img src="'+u+'" style="width:100%;height:100%;object-fit:cover">'})}
+function renderCatChips(){const tags=[...new Set([].concat(...lib.map(e=>e.cats||[]),ed.cats||[]))].filter(Boolean).sort((a,b)=>a.localeCompare(b,'nb'));
+  $('e-catchips').innerHTML=tags.map(c=>`<button type="button" class="seg-chip ${ed.cats.includes(c)?'on':''}" data-pickgrp="${esc(c)}">${esc(c)}</button>`).join('')+'<button type="button" class="seg-chip" data-newgrp="1">+ Ny gruppe</button>'
+   +'<p class="hint" style="width:100%;margin-top:4px">Velg én eller flere. Ingen valgt = «Uten gruppe».</p>'}
+function renderCues(){
+  $('e-cues').innerHTML=CATS.map(([k,label])=>`<div class="catlabel">${label}</div><div class="picker">`+
+    CAT[k].map((e,i)=>{const t=tok(k,i);return `<button type="button" data-cue="${t}" aria-pressed="${ed.cues.includes(t)}">${glyph(t)}<span>${esc(e[0])}</span></button>`}).join('')+'</div>').join('');
+  const cols=ed.cues.filter(t=>tcat(t)==='c');
+  $('meanBox').innerHTML=cols.length?'<div class="catlabel">Betydning (valgfritt, leses opp)</div>'+cols.map(t=>`<div class="mean"><label>${COLORS[tidx(t)][0]}</label><input data-mean="${t}" maxlength="24" value="${esc(ed.mean[t]||'')}" placeholder="f.eks. víbora"></div>`).join(''):'';
+  $('e-stop').innerHTML='<option value="">Ingen</option>'+ed.cues.map(t=>`<option value="${t}" ${ed.stop===t?'selected':''}>${esc(tokName(t))}</option>`).join('');}
+function seg(id,key){document.querySelectorAll('#'+id+' button').forEach(b=>{const v=b.dataset.output??b.dataset.lit??b.dataset.pc??b.dataset.anchor??b.dataset.soh??b.dataset.adapt??b.dataset.cam??b.dataset.twist??b.dataset.mode??b.dataset.rnd??b.dataset.dur??b.dataset.sound;b.setAttribute('aria-pressed',String(ed[key])===v)})}
+function syncEd(){
+  const usesPods=ed.output!=='screen',hasColor=ed.cues.some(t=>tcat(t)==='c');
+  $('litWrap').hidden=!usesPods;if(ed.output==='pods')ed.lit=true;
+  const camStart=ed.output==='screen'&&ed.camera;
+  $('pcWrap').hidden=!usesPods;$('anchorWrap').hidden=!usesPods;$('sohWrap').hidden=!(usesPods||camStart);$('pnWrap').hidden=!usesPods;
+  seg('e-pc','podColor');seg('e-anchor','anchor');seg('e-soh','startOnHit');
+  $('sohhint').textContent=!ed.startOnHit?'':camStart&&!usesPods?'Øvelsen starter når kameraet ser bevegelse.':'Trykk en pod for å starte økten.';
+  $('pchint').textContent=ed.podColor==='tilfeldig'?'Appen sender en tilfeldig farge (fra de valgte fargene) til kjeglen som lyser.':'Hver kjegle beholder fargen du satte i Poder-fanen.';
+  $('twistWrap').hidden=ed.output==='pods'||!hasColor;if((ed.output==='pods'||!hasColor)&&ed.twist!=='none')ed.twist='none';
+  $('stopWrap').hidden=usesPods||!ed.cues.length;$('camWrap').hidden=ed.output!=='screen';if(ed.output!=='screen')ed.camera=false;seg('e-cam','camera');
+  $('showWrap').hidden=ed.mode!=='timed';$('gapMaxWrap').hidden=!ed.rnd;$('roundsWrap').hidden=ed.durType!=='rounds';$('minsWrap').hidden=ed.durType!=='time';$('restWrap').hidden=ed.sets<2;
+  seg('e-output','output');seg('e-lit','lit');seg('e-twist','twist');seg('e-mode','mode');seg('e-rnd','rnd');seg('e-dur','durType');seg('e-sound','sound');seg('e-adapt','adaptive');
+  $('outhint').textContent=ed.output==='pods'?'En tilfeldig kjegle lyser i sin farge. Løp dit og trykk. (Pod-fargene settes i Poder-fanen.)':ed.output==='both'?'Skjermen viser fargen, og kjeglen med samme farge lyser.':'Signalet vises bare på mobilskjermen. Du kan blande farger, piler, tall og former.';
+  $('twisthint').textContent=ed.twist==='word'?'Skjermen viser navnet på én farge skrevet i en annen farge. Følg fargen.':'Ett signal om gangen.';
+  $('modehint').textContent=ed.mode==='timed'?'Fast tid. Rekker du ikke å trykke, blir det bom.':'Varer til du trykker. Tiden måles.';
+  $('soundhint').textContent=ed.sound==='stemme'?(voiceOK()?'Chrome leser opp signalet. Bruk gjerne øreplugger.':'Denne nettleseren har ikke stemme – bruk Pip.'):ed.sound==='pip'?'Kort pip ved hvert signal.':'';
+  if(usesPods){$('meanBox').innerHTML='';$('e-cues').querySelectorAll('button').forEach(b=>{if(tcat(b.dataset.cue)!=='c')b.style.opacity=.4})}
+  else $('e-cues').querySelectorAll('button').forEach(b=>b.style.opacity=1);}
+
+/* ---------- sound ---------- */
+let ac;const AC=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch{}return ac};
+const beep=(on,f=880)=>{if(!on||!AC())return;try{const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime;o.frequency.value=f;g.gain.setValueAtTime(.5,n);g.gain.exponentialRampToValueAtTime(.001,n+.13);o.connect(g).connect(ac.destination);o.start();o.stop(n+.13)}catch{}};
+function whistle(){duckMusic();if(!AC())return;try{const n=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='sine';
+  o.frequency.setValueAtTime(1900,n);o.frequency.linearRampToValueAtTime(2550,n+.12);
+  const lfo=ac.createOscillator(),lg=ac.createGain();lfo.type='sine';lfo.frequency.value=20;lg.gain.value=130;lfo.connect(lg).connect(o.frequency);lfo.start(n);lfo.stop(n+.55);
+  g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(.55,n+.03);g.gain.setValueAtTime(.55,n+.42);g.gain.exponentialRampToValueAtTime(.0001,n+.55);
+  o.connect(g).connect(ac.destination);o.start(n);o.stop(n+.55)}catch{}}
+const voiceOK=()=>'speechSynthesis'in window;try{speechSynthesis.getVoices()}catch{}
+let nbVoice=null;function pickVoice(){if(!voiceOK())return;nbVoice=speechSynthesis.getVoices().find(v=>/^(nb|no|nn)/i.test(v.lang))||null}
+if(voiceOK()){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+const say=t=>{if(!voiceOK())return;try{const u=new SpeechSynthesisUtterance(t);u.lang='nb-NO';u.rate=1.25;if(nbVoice)u.voice=nbVoice;speechSynthesis.cancel();speechSynthesis.speak(u)}catch{}};
+
+/* ---------- run ---------- */
+let stopped=false,wl=null;
+async function lockScreen(){try{if(navigator.wakeLock)wl=await navigator.wakeLock.request('screen')}catch{wl=null}}
+function unlockScreen(){try{wl&&wl.release()}catch{}wl=null}
+document.addEventListener('visibilitychange',()=>{if(!wl&&document.visibilityState==='visible'&&$('run').classList.contains('on'))lockScreen()});
+let camStream=null,camVideo=null,camCtx=null,camPrev=null,camWarned=false,camFacing='user';
+async function camStart(){if(camStream)return true;try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw 0;
+  camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:camFacing,width:{ideal:480},height:{ideal:360},frameRate:{ideal:24,max:30}},audio:false});
+  camVideo=document.createElement('video');camVideo.srcObject=camStream;camVideo.muted=true;camVideo.playsInline=true;camVideo.setAttribute('playsinline','');await camVideo.play();
+  const cv=document.createElement('canvas');cv.width=64;cv.height=48;camCtx=cv.getContext('2d',{willReadFrequently:true});camPrev=null;
+  $('rcam').innerHTML='';$('rcam').appendChild(camVideo);$('rcam').classList.add('on');return true}
+  catch(e){camStream=null;if(!camWarned){camWarned=true;log('Fikk ikke kameratilgang – bruker trykk i stedet','err')}return false}}
+function camStop(){try{camStream&&camStream.getTracks().forEach(t=>t.stop())}catch{}camStream=null;camPrev=null;camCtx=null;$('rcam').classList.remove('on');$('rcam').innerHTML=''}
+let stillTimer=null,stillN=0,stillQuiet=0;
+function stillStart(){stillN=0;stillQuiet=0;camPrev=null;if(stillTimer)clearInterval(stillTimer);stillTimer=setInterval(()=>{if(!camCtx)return;const m=camMotion();stillN++;if(m<0.02)stillQuiet++},160)}
+function stillStop(){if(stillTimer){clearInterval(stillTimer);stillTimer=null}return stillN>3?Math.round(stillQuiet/stillN*100):null}
+function camMotion(){if(!camCtx||!camVideo||camVideo.readyState<2)return 0;try{camCtx.drawImage(camVideo,0,0,64,48);const d=camCtx.getImageData(0,0,64,48).data;let diff=0;if(camPrev){for(let i=0;i<d.length;i+=4)diff+=Math.abs(d[i]-camPrev[i]);diff/=64*48*255}camPrev=d;return diff}catch{return 0}}
+function waitMotion(timeoutMs,thresh){camPrev=null;camMotion();const t0=performance.now();let armed=false;
+  return new Promise(res=>{const f=()=>{if(stopped)return res({shown:true});const el=performance.now()-t0;const m=camMotion();
+    if(!armed){if(el>300)armed=true;}else if(m>thresh)return res({ms:Math.round(el)});
+    if(el>timeoutMs)return res({shown:true});requestAnimationFrame(f)};requestAnimationFrame(f)})}
+let recOn=false,mediaRec=null,recChunks=[];
+async function recStart(){recChunks=[];if(!recOn||typeof MediaRecorder==='undefined')return;if(!await camStart())return;try{const mt=MediaRecorder.isTypeSupported('video/webm;codecs=vp8')?'video/webm;codecs=vp8':'video/webm';mediaRec=new MediaRecorder(camStream,{mimeType:mt,videoBitsPerSecond:500000});mediaRec.ondataavailable=ev=>{if(ev.data&&ev.data.size)recChunks.push(ev.data)};mediaRec.start()}catch{mediaRec=null}}
+function recStop(){return new Promise(res=>{const mr=mediaRec;mediaRec=null;if(!mr||mr.state==='inactive')return res(null);mr.onstop=()=>res(new Blob(recChunks,{type:'video/webm'}));try{mr.stop()}catch{res(null)}})}
+const rsleep=ms=>new Promise(res=>{let left=ms,p=performance.now();const f=n=>{if(stopped)return res('stop');left-=n-p;p=n;if(left<=0)return res();requestAnimationFrame(f)};requestAnimationFrame(f)});
+let waiter=null,screenResolve=null,anyTap=null;
+onTapGlobal=(idx,state,ms)=>{if(anyTap){const a=anyTap;anyTap=null;a()}const w=waiter;if(!w)return;if(idx===w.target){waiter=null;w.resolve({ms})}else{w.wrong++}};
+function waitAnyPod(){return new Promise(res=>{let done=false;anyTap=()=>{if(!done){done=true;anyTap=null;res()}};const chk=()=>{if(done)return;if(stopped){done=true;anyTap=null;res()}else requestAnimationFrame(chk)};requestAnimationFrame(chk)})}
+function waitContinue(label){$('run').classList.add('on');paint('#0b0d10','',''+(label||'Trykk for å fortsette'));
+  return new Promise(res=>{let done=false;const fin=()=>{if(done)return;done=true;anyTap=null;screenResolve=null;res()};anyTap=fin;screenResolve=fin;
+    const chk=()=>{if(done)return;if(stopped)fin();else requestAnimationFrame(chk)};requestAnimationFrame(chk)})}
+function waitPodTap(target,to){return new Promise(res=>{const w={target,wrong:0};w.resolve=r=>res({...r,wrong:w.wrong});waiter=w;if(to)rsleep(to).then(()=>{if(waiter===w){waiter=null;res({timedOut:true,wrong:w.wrong})}})})}
+function waitScreenTap(to){const t0=performance.now();return new Promise(res=>{screenResolve=()=>{screenResolve=null;res({ms:Math.round(performance.now()-t0)})};if(to)rsleep(to).then(()=>{if(screenResolve){screenResolve=null;res({timedOut:true})}})})}
+$('run').addEventListener('pointerdown',e=>{if(screenResolve&&!e.target.closest('#rstop'))screenResolve()});
+function rpods(a){$('rpods').innerHTML=connected().map((p,i)=>`<span class="d" style="background:${i===a?COLORS[p.color][4]:'#223'}"></span>`).join('')}
+function paint(bg,html,msg,fg){$('run').style.background=bg||'#0b0d10';$('run').style.color=fg||'#fff';$('rbig').innerHTML=html||'';$('rmsg').textContent=msg||''}
+async function count(sec,label,snd,voice){for(let i=sec;i>0&&!stopped;i--){paint('#0b0d10','<span>'+i+'</span>',label);duckMusic();beep(true,i<=3?900:600);if(voice)say(String(i));await rsleep(1000)}}
+
+async function runDrill(e,stepLabel){
+  let P=connected(),output=e.output;
+  if(output!=='screen'&&!P.length){output='screen';log('Ingen poder – kjører på skjerm','')}
+  $('run').classList.add('on');lockScreen();
+  const snd=e.sound==='pip',voice=e.sound==='stemme',usePods=output!=='screen',useScreen=output!=='pods';
+  const camOk=(output==='screen'&&e.camera)?await camStart():false;
+  if(recOn)await recStart();
+  if(camOk)stillStart();
+  const cues=e.cues.length?e.cues:['c0'];const res={reps:0,times:[],wrong:0,miss:0,byCue:{}};let curGap=e.gap;
+  const anchorPod=(usePods&&e.anchor)?P.find(p=>p.dev.id===anchorId):null;
+  let sats=anchorPod?P.filter(p=>p!==anchorPod):P;if(!sats.length)sats=P;
+  const rp=e.cues.filter(t=>tcat(t)==='c').map(tidx),RPOOL=rp.length?rp:[0,1,2,3];
+  for(let s=1;s<=e.sets&&!stopped;s++){
+    $('rset').textContent=(stepLabel?stepLabel+'  ':'')+(e.sets>1?'Sett '+s+'/'+e.sets:'');
+    if(s>1)whistle(); // fløyte ved pause mellom sett
+    if(s===1&&usePods&&e.startOnHit){paint('#0b0d10','','Trykk en pod for å starte');for(const p of sats)setColor(p,p.color);await waitAnyPod();for(const p of sats)off(p);if(stopped)break;await count(3,'Klar',snd,voice)}
+    else if(s===1&&camOk&&e.startOnHit){paint('#0b0d10','','Beveg deg for å starte');const moved=await waitMotion(600000,.06);if(stopped)break;if(moved)await count(3,'Klar',snd,voice)}
+    else await count(s===1?e.lead:e.rest,s===1?'Gjør deg klar':'Hvile',snd,voice);
+    if(!stopped)whistle(); // fløyte når økten/settet starter
+    const byTime=e.durType==='time',limit=e.mins*60000,t0=performance.now();let r=0;
+    while(!stopped&&(byTime?performance.now()-t0<limit:r<e.rounds)){
+      let pod=null,ci,token;
+      if(usePods){pod=sats[Math.floor(Math.random()*sats.length)];ci=e.podColor==='tilfeldig'?RPOOL[Math.floor(Math.random()*RPOOL.length)]:pod.color;token='c'+ci}
+      else{token=cues[Math.floor(Math.random()*cues.length)];if(tcat(token)==='c')ci=tidx(token)}
+      $('rleft').textContent=byTime?Math.max(0,Math.ceil((limit-(performance.now()-t0))/1000))+' s':(r+1)+'/'+e.rounds;
+      rpods(usePods?pod.idx:-1);
+      const isStop=!usePods&&e.stop&&token===e.stop;let spoken=tokName(token);
+      if(useScreen){const k=tcat(token),i=tidx(token);
+        if(k==='c'){if(e.twist==='word'){const o=COLORS.map((_,x)=>x).filter(x=>x!==i);const wn=o[Math.floor(Math.random()*o.length)];
+            paint('#0b0d10',`<span style="color:${COLORS[i][4]};font-size:min(18vw,130px)">${COLORS[wn][0]}</span>`,'Følg fargen');spoken=COLORS[i][0]}
+          else paint(COLORS[i][4],'',isStop?'Stå stille':'','#0b0d10')}
+        else if(k==='a')paint('#0b0d10',arrowSvg(ARROWS[i][1],'#fff'),isStop?'Stå stille':'');
+        else if(k==='n')paint('#0b0d10','<span>'+NUMS[i][0]+'</span>',isStop?'Stå stille':'');
+        else paint('#0b0d10',shapeSvg(i,'#fff'),isStop?'Stå stille':'');
+      } else paint('#0b0d10','','Løp til '+COLORS[ci][0].toLowerCase()+' pod');
+      if(usePods&&e.lit)await setColor(pod,ci,e.mode!=='timed');
+      const mean=e.mean[token];
+      if(voice)say(mean&&e.twist!=='word'?mean:spoken);else beep(snd);
+      const untilTap=e.mode!=='timed';let r1;
+      if(usePods){r1=await waitPodTap(pod.idx,untilTap?30000:e.show*1000);if(e.lit)await off(pod)}
+      else{ // skjerm
+        if(camOk)r1=await waitMotion(Math.max(untilTap?6000:e.show*1000,2500),.055);
+        else if(untilTap)r1=await waitScreenTap(30000);else{await rsleep(e.show*1000);r1={shown:true}}
+        if(r1&&r1.timedOut)r1={shown:true}}
+      if(isStop){ // stopp-signal: riktig å ikke trykke
+        if(r1&&r1.ms!=null){res.wrong++;paint('#2a0a0a','<span>✗</span>','Skulle stått stille')}else{res.reps++;paint('#0a2a14','<span>✓</span>','')}}
+      else if(r1&&r1.ms!=null){res.reps++;res.times.push(r1.ms);(res.byCue[token]=res.byCue[token]||[]).push(r1.ms);paint('#0a2a14','<span>'+nf(r1.ms/1000)+' s</span>','')}
+      else if(r1&&r1.shown){res.reps++}
+      else{res.miss++;paint('#2a0a0a','<span>—</span>','Bom');if(voice)say('bom')}
+      if(r1)res.wrong+=r1.wrong||0;if(stopped)break;
+      if(anchorPod&&!stopped){rpods(anchorPod.idx);paint('#0b0d10','','Tilbake til ⚓ hjem');await setColor(anchorPod,anchorPod.color);await waitPodTap(anchorPod.idx,30000);await off(anchorPod);if(stopped)break}
+      if(e.adaptive){const cap=Math.max(e.gap,e.gapMax||0,e.gap*2,2);const last=r1&&r1.ms!=null?r1.ms:null;
+        if(last!=null)curGap=last<700?Math.max(0.5,curGap-0.3):last>1200?Math.min(cap,curGap+0.3):curGap;else if(r1&&!r1.shown)curGap=Math.min(cap,curGap+0.4)}
+      const g=e.adaptive?curGap:(e.rnd?e.gap+Math.random()*Math.max(0,e.gapMax-e.gap):e.gap);rpods(-1);paint('#0b0d10');await rsleep(g*1000);r++;
+    }
+  }
+  for(const p of connected())off(p);if(!stopped)whistle();unlockScreen();
+  const stillPct=camOk?stillStop():null;
+  let videoId=null;if(recOn){const bl=await recStop();if(bl&&bl.size){videoId=mid();await idb.put(videoId,bl)}}
+  camStop();$('rset').textContent='';
+  const avg=res.times.length?res.times.reduce((a,b)=>a+b,0)/res.times.length:0,best=res.times.length?Math.min(...res.times):0;
+  return {...res,avg,best,videoId,stillPct};}
+
+function recordHist(e,res){const past=hist.filter(h=>((h.profileId||profiles[0].id)===activeId)&&((h.exId&&h.exId===e.id)||(!h.exId&&h.name===e.name)));
+  const prevBest=Math.min(1e9,...past.filter(h=>h.best).map(h=>h.best));const rec=!!res.best&&res.best<prevBest;
+  const pts=awardXp(res,rec);
+  hist.unshift({exId:e.id||'',name:e.name,at:Date.now(),reps:res.reps,avg:res.avg,best:res.best,miss:res.miss,wrong:res.wrong,timed:e.mode==='timed',output:e.output,pts,rec,profileId:activeId,video:res.videoId||'',still:res.stillPct!=null?res.stillPct:null});saveHist()}
+function spark(vals,w=120,h=30){if(vals.length<2)return '';const mn=Math.min(...vals),mx=Math.max(...vals),r=mx-mn||1;
+  const pts=vals.map((v,i)=>[6+i*(w-12)/(vals.length-1),h-4-(v-mn)/r*(h-8)]);
+  return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="margin-top:6px"><polyline fill="none" stroke="var(--primary)" stroke-width="2" points="${pts.map(p=>p.join(',')).join(' ')}"/>${pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="2.5" fill="var(--primary)"/>`).join('')}</svg>`}
+function showResult(e,res){
+  const past=hist.filter(h=>((h.profileId||profiles[0].id)===activeId)&&((h.exId&&h.exId===e.id)||(!h.exId&&h.name===e.name)));// newest first, incl current at [0]
+  const prev=past[1];const timed=e.mode==='timed';
+  let cmp='';
+  if(timed&&res.times.length){const bestEver=Math.min(...past.filter(h=>h.best).map(h=>h.best));
+    if(prev&&prev.avg){const d=res.avg-prev.avg;cmp=`<p class="small ${d<0?'':'muted'}" ${d<0?'style="color:var(--primary)"':''}>Forrige snitt: ${nf(prev.avg/1000)} s (${d<0?'−':'+'}${nf(Math.abs(d)/1000)} s)</p>`}
+    if(isFinite(bestEver))cmp+=`<p class="small muted">Beste snitt noensinne: ${nf(bestEver/1000)} s${res.best&&res.best<=bestEver?' — ny rekord!':''}</p>`}
+  else if(!timed&&prev)cmp=`<p class="small muted">Forrige: ${prev.reps} treff</p>`;
+  let weak='';const ca=Object.entries(res.byCue||{}).filter(([k,v])=>v.length).map(([k,v])=>[k,v.reduce((a,b)=>a+b,0)/v.length]);
+  if(ca.length>=2){ca.sort((a,b)=>b[1]-a[1]);weak=`<p class="small muted">Tregest: <b>${esc(tokName(ca[0][0]))}</b> ${nf(ca[0][1]/1000)} s · raskest: ${esc(tokName(ca[ca.length-1][0]))} ${nf(ca[ca.length-1][1]/1000)} s</p>`}
+  const avgs=past.filter(h=>h.avg).map(h=>h.avg).reverse();
+  const bl=getBaseline(e);let baseLine='';
+  if(bl){if(timed&&res.times.length&&bl.avg){const d=res.avg-bl.avg,pct=bl.avg?Math.round(Math.abs(d)/bl.avg*100):0;baseLine=`<p class="small ${d<0?'':'muted'}" ${d<0?'style="color:var(--primary);font-weight:600"':''}>Mot baseline (${nf(bl.avg/1000)} s): ${d<0?'−':'+'}${nf(Math.abs(d)/1000)} s (${d<0?'−':'+'}${pct}%)</p>`}
+    else if(!timed&&bl.reps!=null){const d=res.reps-bl.reps;baseLine=`<p class="small ${d>0?'':'muted'}" ${d>0?'style="color:var(--primary);font-weight:600"':''}>Mot baseline (${bl.reps} treff): ${d>=0?'+':''}${d}</p>`}}
+  $('results').innerHTML=`<div class="card"><h3>${esc(e.name)} — resultat</h3><div class="stat">
+    <div class="b"><div class="n">${res.reps}</div><div class="l">treff</div></div>
+    <div class="b"><div class="n">${res.times.length?nf(res.avg/1000):'–'}</div><div class="l">s snitt</div></div>
+    <div class="b"><div class="n">${res.times.length?nf(res.best/1000):'–'}</div><div class="l">s best</div></div></div>
+    ${hist[0]&&hist[0].pts!=null?`<p class="small" style="color:var(--primary);font-weight:600">+${hist[0].pts} XP${hist[0].rec?' · ⭐ ny rekord!':''}</p>`:''}
+    ${res.miss||res.wrong?`<p class="small muted">${res.miss?res.miss+' bom. ':''}${res.wrong?res.wrong+' feil.':''}</p>`:''}${res.stillPct!=null?`<p class="small muted">Ro/stillhet: <b>${res.stillPct}%</b> av tiden i ro${res.stillPct>=80?' — stødig!':''}</p>`:''}${cmp}${weak}${baseLine}
+    ${avgs.length>1?'<div class="small muted">Utvikling (snitt per økt)'+spark(avgs)+'</div>':''}
+    ${res.videoId?'<button class="tonal" data-resvid="'+res.videoId+'" style="min-height:46px;margin-top:8px">▶ Se opptak</button>':''}
+    <button class="outlined" id="setbase" style="min-height:44px;margin-top:8px;width:100%;justify-content:center">${bl?'Oppdater baseline':'Sett som baseline'}</button>
+    ${bl?'<button class="text" id="clrbase" style="width:100%;justify-content:center;margin-top:4px">Nullstill baseline</button>':''}</div>`;
+  const vb=$('results').querySelector('[data-resvid]');if(vb)vb.onclick=()=>playVideo(vb.dataset.resvid);
+  $('setbase').onclick=()=>{setBaseline(e,res);log('Baseline satt for '+e.name,'ok');showResult(e,res)};
+  const cb=$('clrbase');if(cb)cb.onclick=()=>{clearBaseline(e);showResult(e,res)};}
+async function runOne(e){stopped=false;$('results').innerHTML='';musicPlay();const res=await runDrill(e);musicStop();$('run').classList.remove('on');
+  if(e.id||res.reps){recordHist(e,res);renderHist();showResult(e,res)}go('ovelser')}
+async function runRoutine(r){const steps=r.steps.map(stepObj).map(s=>({e:lib.find(x=>x.id===s.ex),reps:s.reps})).filter(s=>s.e);
+  if(!steps.length){log('Rutinen har ingen gyldige øvelser','err');return}
+  stopped=false;$('results').innerHTML='';musicPlay();const done=[];let first=true;
+  for(let i=0;i<steps.length&&!stopped;i++){const st=steps[i];
+    for(let rep=0;rep<st.reps&&!stopped;rep++){
+      if(!first){if(r.restMode==='manual')await waitContinue('Neste: '+st.e.name+' — trykk for å fortsette');else await count(r.rest,'Neste: '+st.e.name,false,false)}
+      first=false;
+      const label='Øvelse '+(i+1)+'/'+steps.length+(st.reps>1?' ('+(rep+1)+'/'+st.reps+')':'');
+      const res=await runDrill(st.e,label);recordHist(st.e,res);done.push({e:st.e,res})}}
+  musicStop();$('run').classList.remove('on');renderHist();
+  $('results').innerHTML=`<div class="card"><h3>${esc(r.name)} — fullført</h3>`+done.map(d=>`<p class="small"><b>${esc(d.e.name)}:</b> ${d.res.reps} treff${d.res.times.length?', snitt '+nf(d.res.avg/1000)+' s':''}</p>`).join('')+'</div>';
+  go('ovelser')}
+
+/* ---------- nav + wiring ---------- */
+function show(id){['tab-ovelser','tab-poder','tab-logg','editview','routineview'].forEach(s=>$(s).hidden=s!==id);$('fab').hidden=id!=='tab-ovelser';}
+function go(tab){show('tab-'+tab);document.querySelectorAll('.nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===tab));if(tab==='poder')renderPods();if(tab==='logg')renderHist();if(tab==='ovelser'){renderLib();renderRoutines()}scrollTo(0,0)}
+document.querySelector('.nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.tab)});
+const TH='podtrener.theme';let themePref='system';try{themePref=localStorage.getItem(TH)||'system'}catch{}
+function applyTheme(){const r=document.documentElement;if(themePref==='system')r.removeAttribute('data-theme');else r.setAttribute('data-theme',themePref);document.querySelectorAll('#theme button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.theme===themePref))}
+applyTheme();
+const openMenu=()=>{$('menu').hidden=false;applyTheme();renderProfile();syncToggles()},closeMenu=()=>{$('menu').hidden=true};
+$('menubtn').onclick=openMenu;$('pfbtn').onclick=openMenu;$('m-close').onclick=closeMenu;
+$('menu').addEventListener('click',e=>{if(e.target.id==='menu')closeMenu()});
+$('theme').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;themePref=b.dataset.theme;try{localStorage.setItem(TH,themePref)}catch{};applyTheme()});
+let audioEl=null,musicVol=.6,musicDuck=true,musicArmed=false,ducking=false,duckT=null;
+$('m-music').onclick=()=>$('music-file').click();
+$('music-file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;try{if(audioEl){audioEl.pause();URL.revokeObjectURL(audioEl.src)}audioEl=new Audio(URL.createObjectURL(f));audioEl.loop=true;audioEl.volume=musicVol;musicArmed=true;$('musicname').textContent=f.name;$('musicctl').hidden=false;document.querySelectorAll('#musicduck button').forEach(b=>b.setAttribute('aria-pressed',String(musicDuck)===b.dataset.duck))}catch{}});
+$('musicvol').addEventListener('input',e=>{musicVol=+e.target.value;if(audioEl&&!ducking)audioEl.volume=musicVol});
+$('musicduck').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;musicDuck=b.dataset.duck==='true';document.querySelectorAll('#musicduck button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+function musicPlay(){if(audioEl&&musicArmed){audioEl.volume=musicVol;audioEl.play().catch(()=>{})}}
+function musicStop(){if(audioEl)audioEl.pause()}
+function duckMusic(){if(!audioEl||!musicDuck||!musicArmed)return;ducking=true;audioEl.volume=musicVol*.25;clearTimeout(duckT);duckT=setTimeout(()=>{ducking=false;if(audioEl)audioEl.volume=musicVol},650)}
+function renderProfile(){const p=activeProfile();
+  $('profilebox').innerHTML=`<div style="display:flex;align-items:center;gap:12px;margin-bottom:8px"><div id="pfpic" style="width:48px;height:48px;border-radius:24px;background:var(--sc-high);overflow:hidden;flex:none;display:grid;place-items:center;font-weight:700;font-size:20px">${esc((p.name||'?').slice(0,1).toUpperCase())}</div><div style="flex:1;font-weight:700;font-size:17px">${esc(p.name)}</div></div>`
+   +'<div class="chips" style="margin-bottom:6px">'+profiles.map(x=>`<button class="seg-chip ${x.id===activeId?'on':''}" data-pf="${x.id}">${esc(x.name)}</button>`).join('')+'<button class="seg-chip" data-pfnew="1">+ Ny</button></div>'
+   +'<div style="display:flex;gap:8px"><button class="outlined" data-pfedit="1" style="flex:1;min-height:44px">Endre navn</button><button class="outlined" data-pfphoto="1" style="flex:1;min-height:44px">Ta/velg bilde</button></div>';
+  if(p.photo)mediaUrl(p.photo).then(u=>{const el=$('pfpic');if(u&&el)el.innerHTML='<img src="'+u+'" style="width:100%;height:100%;object-fit:cover">'})
+  renderPfBtn()}
+function renderPfBtn(){const b=$('pfbtn');if(!b)return;const p=activeProfile();b.textContent=(p.name||'?').slice(0,1).toUpperCase();b.title=p.name;if(p.photo)mediaUrl(p.photo).then(u=>{if(u)b.innerHTML='<img src="'+u+'" style="width:100%;height:100%;object-fit:cover">'})}
+$('profilebox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.pf){activeId=d.pf;saveProfiles();game=curGame();renderProfile();renderHist();renderLib()}
+  else if(d.pfnew){const nn=prompt('Navn på ny profil:','');if(nn&&nn.trim()){const np={id:uid(),name:nn.trim(),photo:''};profiles.push(np);activeId=np.id;saveProfiles();game=curGame();renderProfile();renderHist();renderLib()}}
+  else if(d.pfedit){const nn=prompt('Nytt navn:',activeProfile().name);if(nn&&nn.trim()){activeProfile().name=nn.trim();saveProfiles();renderProfile()}}
+  else if(d.pfphoto){$('profile-photo').click()}});
+$('profile-photo').addEventListener('change',async e=>{const f=e.target.files[0];if(f){const bl=await shrinkImage(f,512,.7);const id=mid();if(await idb.put(id,bl)){const old=activeProfile().photo;activeProfile().photo=id;saveProfiles();if(old)idb.del(old);renderProfile()}}e.target.value=''});
+function syncToggles(){document.querySelectorAll('#rec button').forEach(x=>x.setAttribute('aria-pressed',String(recOn)===x.dataset.rec));document.querySelectorAll('#camface button').forEach(x=>x.setAttribute('aria-pressed',camFacing===x.dataset.face))}
+$('rec').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;recOn=b.dataset.rec==='true';if(recOn&&typeof MediaRecorder==='undefined'){recOn=false;log('Videoopptak støttes ikke her','err')}syncToggles()});
+$('camface').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;camFacing=b.dataset.face;syncToggles()});
+function playVideo(id){mediaUrl(id).then(u=>{if(!u){log('Fant ikke videoen','err');return}let o=$('vplayer');if(!o){o=document.createElement('div');o.id='vplayer';o.className='scrim';o.style.zIndex=50;o.innerHTML='<div class="sheet" style="max-width:640px"><video id="vp" controls playsinline style="width:100%;border-radius:12px;background:#000"></video><button class="outlined" id="vpc" style="width:100%;justify-content:center;margin-top:10px">Lukk</button></div>';document.body.appendChild(o);const close=()=>{o.hidden=true;try{$('vp').pause()}catch{}};o.addEventListener('click',ev=>{if(ev.target.id==='vplayer')close()});o.querySelector('#vpc').onclick=close}o.hidden=false;const v=o.querySelector('#vp');v.src=u;v.play().catch(()=>{})})}
+$('m-add').onclick=()=>{closeMenu();go('poder');addPod()};
+$('m-reconnect').onclick=()=>{closeMenu();go('poder');reconnectKnown(false)};
+$('m-test').onclick=()=>{closeMenu();blinkAll()};
+$('add').onclick=addPod;$('reconnect').onclick=()=>reconnectKnown(false);$('test').onclick=blinkAll;$('rstop').onclick=()=>{stopped=true};
+$('fab').onclick=()=>openEd({});$('e-cancel').onclick=()=>go('ovelser');
+$('e-photo-btn').onclick=()=>$('setup-photo').click();
+$('e-photo-rm').onclick=()=>{if(ed){const old=ed.photo;ed.photo='';if(old)idb.del(old);renderEdPhoto()}};
+$('setup-photo').addEventListener('change',async e=>{const f=e.target.files[0];if(f&&ed){const bl=await shrinkImage(f,800,.72);const id=mid();if(await idb.put(id,bl)){const old=ed.photo;ed.photo=id;if(old)idb.del(old);renderEdPhoto()}}e.target.value=''});
+$('e-save').onclick=()=>{ed.name=$('e-name').value.trim()||'Uten navn';ed.note=$('e-note').value.trim();if(!Array.isArray(ed.cats))ed.cats=[];
+  if(ed.output==='screen'&&!ed.cues.length)ed.cues=['c0'];if(ed.rnd&&ed.gapMax<ed.gap)[ed.gap,ed.gapMax]=[ed.gapMax,ed.gap];
+  if(ed.id)lib[lib.findIndex(x=>x.id===ed.id)]=ed;else{ed.id=uid();lib.push(ed)}saveLib();renderLib();go('ovelser')};
+$('lib').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.filter){fitFilter=d.filter==='fit';renderLib();return}
+  if(d.grp){ev.preventDefault();const nn=prompt('Nytt navn på gruppen «'+d.grp+'»:',d.grp);if(nn&&nn.trim()){const t=nn.trim();lib.forEach(x=>{if(x.cats&&x.cats.includes(d.grp))x.cats=[...new Set(x.cats.map(c=>c===d.grp?t:c))]});saveLib();renderLib()}return}
+  if(d.run){const e=lib.find(x=>x.id===d.run);if(e)runOne(e)}
+  else if(d.star){const[id,v]=d.star.split(':');const e=lib.find(x=>x.id===id);if(e){e.stars=e.stars===+v?0:+v;saveLib();renderLib()}}
+  else if(d.edit){const e=lib.find(x=>x.id===d.edit);if(e)openEd(e)}
+  else if(d.copy){const e=lib.find(x=>x.id===d.copy);if(e){lib.push({...JSON.parse(JSON.stringify(e)),id:uid(),name:(e.name+' (kopi)').slice(0,50)});saveLib();renderLib()}}
+  else if(d.del){const e=lib.find(x=>x.id===d.del);if(e&&confirm('Slette «'+e.name+'»?')){lib=lib.filter(x=>x.id!==d.del);saveLib();renderLib()}}});
+$('lib').addEventListener('toggle',ev=>{const t=ev.target;if(t.matches&&t.matches('details.grp')){if(t.open)openGroups.add(t.dataset.cat);else openGroups.delete(t.dataset.cat)}},true);
+$('newroutine').onclick=()=>openRoutine({});
+$('routines').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.rrun){const r=routines.find(x=>x.id===d.rrun);if(r)runRoutine(r)}
+  else if(d.redit){const r=routines.find(x=>x.id===d.redit);if(r)openRoutine(r)}
+  else if(d.rdel){const r=routines.find(x=>x.id===d.rdel);if(r&&confirm('Slette «'+r.name+'»?')){routines=routines.filter(x=>x.id!==d.rdel);saveRoutines();renderRoutines()}}});
+$('r-cancel').onclick=()=>go('ovelser');
+$('r-addbtn').onclick=()=>{const id=$('r-add').value;if(id){edR.steps.push({ex:id,reps:1});renderSteps()}};
+$('r-name').addEventListener('input',e=>{if(edR)edR.name=e.target.value});
+$('r-rest').addEventListener('change',e=>{if(edR){const v=parseInt(e.target.value);edR.rest=isFinite(v)?clamp(v,0,300):edR.rest;e.target.value=edR.rest}});
+$('routineview').addEventListener('click',ev=>{const b=ev.target.closest('button[data-up],button[data-down],button[data-rm],button[data-rst],button[data-sreps],button[data-rmode]');if(!b||!edR)return;const d=b.dataset;
+  if('up'in d){const i=+d.up;[edR.steps[i-1],edR.steps[i]]=[edR.steps[i],edR.steps[i-1]];renderSteps()}
+  else if('down'in d){const i=+d.down;[edR.steps[i+1],edR.steps[i]]=[edR.steps[i],edR.steps[i+1]];renderSteps()}
+  else if('rm'in d){edR.steps.splice(+d.rm,1);renderSteps()}
+  else if('sreps'in d){const[i,s]=d.sreps.split(',');edR.steps[+i].reps=clamp(edR.steps[+i].reps+ +s,1,20);renderSteps()}
+  else if('rmode'in d){edR.restMode=d.rmode;syncR()}
+  else if('rst'in d){const[k,s]=d.rst.split(',');edR.rest=clamp(edR.rest+ +s,0,300);$('r-rest').value=edR.rest}});
+$('r-save').onclick=()=>{edR.name=$('r-name').value.trim()||'Uten navn';if(edR.id)routines[routines.findIndex(x=>x.id===edR.id)]=edR;else{edR.id=uid();routines.push(edR)}saveRoutines();renderRoutines();go('ovelser')};
+$('editview').addEventListener('click',ev=>{const b=ev.target.closest('button[data-output],button[data-lit],button[data-pc],button[data-anchor],button[data-soh],button[data-twist],button[data-mode],button[data-rnd],button[data-dur],button[data-sound],button[data-cue],button[data-st],button[data-edstar],button[data-pickgrp],button[data-newgrp]');if(!b||!ed)return;const d=b.dataset;
+  if('pickgrp'in d){ed.cats=ed.cats.includes(d.pickgrp)?ed.cats.filter(x=>x!==d.pickgrp):[...ed.cats,d.pickgrp];renderCatChips()}
+  else if('newgrp'in d){const nn=prompt('Navn på ny gruppe:','');if(nn&&nn.trim()&&!ed.cats.includes(nn.trim()))ed.cats.push(nn.trim());renderCatChips()}
+  else if('edstar'in d){ed.stars=ed.stars===+d.edstar?0:+d.edstar;renderEdStars()}
+  else if('output'in d){ed.output=d.output;syncEd()}
+  else if('lit'in d){ed.lit=d.lit==='true';syncEd()}
+  else if('pc'in d){ed.podColor=d.pc;syncEd()}
+  else if('anchor'in d){ed.anchor=d.anchor==='true';syncEd()}
+  else if('soh'in d){ed.startOnHit=d.soh==='true';syncEd()}
+  else if('adapt'in d){ed.adaptive=d.adapt==='true';syncEd()}
+  else if('cam'in d){ed.camera=d.cam==='true';syncEd()}
+  else if('twist'in d){ed.twist=d.twist;syncEd()}
+  else if('mode'in d){ed.mode=d.mode;syncEd()}
+  else if('rnd'in d){ed.rnd=d.rnd==='true';if(ed.rnd&&ed.gapMax<=ed.gap){ed.gapMax=+(ed.gap+2).toFixed(2);$('e-gapMax').value=nf(ed.gapMax)}syncEd()}
+  else if('dur'in d){ed.durType=d.dur;syncEd()}
+  else if('sound'in d){ed.sound=d.sound;syncEd()}
+  else if('cue'in d){const t=d.cue;ed.cues=ed.cues.includes(t)?ed.cues.filter(c=>c!==t):[...ed.cues,t];if(!ed.cues.includes(ed.stop))ed.stop='';renderCues();syncEd()}
+  else if('st'in d){const[k,s]=d.st.split(',');const step=+s,int=['rounds','sets','rest','lead','podsNeeded'].includes(k);ed[k]=clamp(+(ed[k]+step).toFixed(2),k==='sets'?1:(int?((k==='rest'||k==='podsNeeded')?0:1):(k==='mins'?0.5:0.2)),int?999:120);$('e-'+k).value=int?ed[k]:nf(ed[k]);if(k==='sets')syncEd()}});
+$('editview').addEventListener('input',ev=>{const d=ev.target.dataset;if(!ed)return;if(ev.target.id==='e-name')ed.name=ev.target.value;else if(ev.target.id==='e-note')ed.note=ev.target.value;else if(ev.target.id==='e-cat')ed.cat=ev.target.value;else if(d.mean!=null)ed.mean[d.mean]=ev.target.value});
+$('editview').addEventListener('change',ev=>{if(ed&&ev.target.id==='e-stop')ed.stop=ev.target.value});
+['show','gap','gapMax','rounds','mins','sets','rest','lead','podsNeeded'].forEach(k=>$('e-'+k).addEventListener('change',e=>{if(!ed)return;const v=parseFloat(e.target.value.replace(',','.'));const int=['rounds','sets','rest','lead','podsNeeded'].includes(k);if(isFinite(v))ed[k]=clamp(int?Math.round(v):v,k==='sets'?1:(int?((k==='rest'||k==='podsNeeded')?0:1):(k==='mins'?0.5:0.2)),int?999:120);e.target.value=int?ed[k]:nf(ed[k]);if(k==='sets')syncEd()}));
+$('export').onclick=()=>{try{const blob=new Blob([JSON.stringify({app:'podtrener',v:4,ovelser:lib,rutiner:routines,historikk:hist,spill:game,profiler:profiles,spillMap:games,baseline:baselines},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='podtrener-ovelser.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);log('Lagret '+lib.length+' øvelser, '+routines.length+' rutiner og historikk til fil','ok')}catch(e){log('Kunne ikke lagre fil: '+e.message,'err')}};
+$('import').onclick=()=>$('imp-file').click();
+$('imp-file').addEventListener('change',ev=>{const f=ev.target.files[0];if(!f)return;const rd=new FileReader();
+  rd.onload=()=>{try{const data=JSON.parse(rd.result);const arr=Array.isArray(data)?data:data.ovelser;if(!Array.isArray(arr))throw new Error('fant ingen øvelser');
+    const have=new Set(lib.map(x=>x.id));let add=0;for(const e of arr){const x={...DEF,...e};if(!x.id||have.has(x.id))x.id=uid();lib.push(x);have.add(x.id);add++}saveLib();
+    let ra=0;if(Array.isArray(data.rutiner)){const rh=new Set(routines.map(x=>x.id));for(const r of data.rutiner){const x={id:'',name:'',steps:[],rest:30,...r};if(!x.id||rh.has(x.id))x.id=uid();routines.push(x);rh.add(x.id);ra++}saveRoutines();renderRoutines()}
+    if(Array.isArray(data.historikk)){const seen=new Set(hist.map(h=>h.at+'|'+h.name));for(const h of data.historikk)if(!seen.has(h.at+'|'+h.name))hist.push(h);hist.sort((a,b)=>b.at-a.at);saveHist()}
+    if(data.spill){const gg=data.spill;game.xp=Math.max(game.xp,gg.xp||0);game.sessions=Math.max(game.sessions,gg.sessions||0);game.streak=Math.max(game.streak,gg.streak||0);game.badges=[...new Set([...(game.badges||[]),...(gg.badges||[])])];if(gg.lastDay>game.lastDay)game.lastDay=gg.lastDay;saveGame()}
+    if(data.profiler&&Array.isArray(data.profiler)){const have=new Set(profiles.map(p=>p.id));for(const p of data.profiler)if(p&&p.id&&!have.has(p.id)){profiles.push({id:p.id,name:p.name||'Spiller',photo:p.photo||''});have.add(p.id)}saveProfiles()}
+    if(data.spillMap)for(const k in data.spillMap)if(!games[k])games[k]=data.spillMap[k];try{localStorage.setItem(GMS,JSON.stringify(games))}catch{}
+    if(data.baseline)for(const k in data.baseline){baselines[k]=Object.assign(baselines[k]||{},data.baseline[k])}saveBaselines();
+    renderPfBtn();renderHist()
+    renderLib();log('Hentet '+add+' øvelser'+(ra?', '+ra+' rutiner':'')+(data.historikk?', og historikk':''),'ok')}catch(e){log('Kunne ikke lese fila: '+e.message,'err')}finally{ev.target.value=''}};
+  rd.readAsText(f)});
+
+/* ---- Koble til andre mobiler (PeerJS) ---- */
+let peer=null,myRole='host',guestConn=null,guestLit=false,guestLitAt=0,guestWake=null;
+const NS='reactpad-';
+function peerError(e){log('Nettverk: '+(e&&e.type||e),'err')}
+function freshPeer(id){try{return id?new Peer(id,{debug:1}):new Peer({debug:1})}catch(e){peerError(e);return null}}
+function addRemotePod(conn){const id='gjest-'+String(conn.peer).slice(-6);
+  if(pods.some(p=>p.dev.id===id)){try{conn.close()}catch{};return}
+  if(!(id in colorMap)){colorMap[id]=Object.keys(colorMap).length%6;saveColors()}
+  const pod={dev:{id,name:'Gjest'},server:{connected:true},remote:true,conn,colCh:null,tapCh:null,idx:pods.length,color:colorMap[id]};
+  conn.on('data',d=>{if(d&&d.t==='tap'&&onTapGlobal)onTapGlobal(pod.idx,0x25,d.ms||0)});
+  conn.on('close',()=>{pod.server.connected=false;pods=pods.filter(p=>p!==pod);renderPods();updGcount();log('Gjest koblet fra','err')});
+  pods.push(pod);renderPods();updGcount();log('Gjest tilkoblet','ok');
+  try{conn.send({t:'color',ci:pod.color})}catch{}setTimeout(()=>{try{conn.send({t:'off'})}catch{}},600)}
+function updGcount(){const n=pods.filter(p=>p.remote&&p.server.connected).length;const el=$('gcount');if(el)el.textContent=n}
+function hostStart(){if(typeof Peer==='undefined'){log('Fant ikke nettverksbiblioteket (ingen internett?)','err');return}
+  const code=''+Math.floor(100000+Math.random()*900000);$('makecode').textContent='Kobler opp …';$('makecode').disabled=true;
+  if(peer){try{peer.destroy()}catch{}peer=null}
+  peer=freshPeer(NS+code);if(!peer){$('makecode').disabled=false;$('makecode').textContent='Lag kode';return}
+  peer.on('open',()=>{$('hostcode').textContent=code;$('makecode').textContent='Ny kode';$('makecode').disabled=false});
+  peer.on('connection',conn=>{conn.on('open',()=>addRemotePod(conn))});
+  peer.on('error',e=>{$('makecode').disabled=false;$('makecode').textContent='Lag kode';if(e&&e.type==='unavailable-id'){hostStart()}else peerError(e)})}
+function guestPaint(bg,msg){const v=$('guestview');v.style.background=bg;$('gvmsg').textContent=msg||''}
+function guestJoin(code){if(typeof Peer==='undefined'){$('gueststatus').textContent='Ingen internett – kan ikke koble til.';return}
+  if(!/^\d{6}$/.test(code)){$('gueststatus').textContent='Skriv en 6-sifret kode.';return}
+  $('gueststatus').textContent='Kobler til …';if(peer){try{peer.destroy()}catch{}peer=null}
+  peer=freshPeer(null);if(!peer)return;
+  peer.on('open',()=>{guestConn=peer.connect(NS+code,{reliable:false});
+    guestConn.on('open',()=>{$('gueststatus').textContent='Tilkoblet! Hold skjermen klar.';$('guestview').classList.add('on');guestPaint('#0b0d10','Venter på signal …');try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(w=>{guestWake=w})}catch{}});
+    guestConn.on('data',d=>{if(!d)return;if(d.t==='color'){guestPaint(COLORS[d.ci][4],'');guestLit=true;guestLitAt=performance.now()}else if(d.t==='off'){guestPaint('#0b0d10','Venter på signal …');guestLit=false}});
+    guestConn.on('close',()=>{$('gueststatus').textContent='Frakoblet.';$('guestview').classList.remove('on');try{guestWake&&guestWake.release();guestWake=null}catch{}})});
+  peer.on('error',e=>{$('gueststatus').textContent='Fant ikke verten. Sjekk koden.';peerError(e)})}
+$('guestview').addEventListener('pointerdown',e=>{if(e.target.id==='gvclose')return;if(guestLit&&guestConn){const ms=Math.round(performance.now()-guestLitAt);guestLit=false;guestPaint('#0b0d10','Venter på signal …');try{guestConn.send({t:'tap',ms})}catch{}}});
+$('gvclose').onclick=()=>{try{guestConn&&guestConn.close()}catch{}try{peer&&peer.destroy()}catch{}peer=null;guestConn=null;$('guestview').classList.remove('on');$('gueststatus').textContent='Frakoblet.';try{guestWake&&guestWake.release();guestWake=null}catch{}};
+const openConnect=()=>{$('connect').hidden=false;setConnRole(myRole)};
+function setConnRole(r){myRole=r;document.querySelectorAll('#connrole button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.role===r));$('hostpane').hidden=r!=='host';$('guestpane').hidden=r!=='guest'}
+$('m-connect').onclick=()=>{closeMenu();openConnect()};
+$('connrole').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setConnRole(b.dataset.role)});
+$('makecode').onclick=hostStart;
+$('joinbtn').onclick=()=>guestJoin($('joincode').value.trim());
+$('conn-close').onclick=()=>{$('connect').hidden=true};
+$('connect').addEventListener('click',e=>{if(e.target.id==='connect')$('connect').hidden=true});
+
+renderPods();renderLib();renderHist();renderPfBtn();go('ovelser');log('Klar. Legg til poder og velg en øvelse.','');
+if(navigator.bluetooth&&navigator.bluetooth.getDevices)setTimeout(()=>reconnectKnown(true),400);
+window.__t={addPod,runOne,run:runOne,runRoutine,openEd,go,activeProfile,get lib(){return lib},get routines(){return routines},get connected(){return connected()},get hist(){return hist},get ed(){return ed},get profiles(){return profiles},get activeId(){return activeId}};
+}
+</script></body></html>
