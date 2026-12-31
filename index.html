@@ -110,6 +110,8 @@ textarea{min-height:64px;resize:vertical}input:focus,textarea:focus,select:focus
 .iconbtn:active{background:var(--sc-high)}
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:40;display:flex;align-items:flex-end;justify-content:center}
 .sheet{background:var(--surface);width:100%;max-width:640px;border-radius:24px 24px 0 0;padding:8px 16px calc(20px + env(safe-area-inset-bottom));max-height:85vh;overflow:auto}
+.sheet button.filled:not(.seg-chip):not(.segmented button){background:var(--grad);color:#fff;justify-content:center}.sheet button.hitb:not(.seg-chip):not(.segmented button){width:auto;margin:0;padding:0 16px;justify-content:center}
+.toast{position:fixed;left:12px;right:12px;bottom:90px;z-index:80;background:var(--on-surface);color:var(--surface);border-radius:14px;padding:14px 16px;font-weight:600;max-width:616px;margin:auto}
 .sheet .grab{width:36px;height:4px;border-radius:2px;background:var(--outline-variant);margin:8px auto 14px}
 .sheet h3{font-size:15px;color:var(--on-surface-variant);text-transform:uppercase;letter-spacing:.4px;margin:16px 2px 6px}
 .sheet button:not(.seg-chip):not(.segmented button){width:100%;justify-content:flex-start;min-height:52px;border-radius:12px;background:var(--sc-low);margin:4px 0}
@@ -151,7 +153,7 @@ if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
 }
 </script></head><body>
 
-<div class="appbar wrap" style="max-width:none"><span class="logomark" aria-hidden="true"><svg viewBox="0 0 100 100"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8a5a"/><stop offset="1" stop-color="#f2552c"/></linearGradient></defs><rect width="100" height="100" rx="26" fill="url(#lg)"/><g fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="5" stroke-linecap="round"><path d="M24 50a26 26 0 0 1 10-21"/><path d="M76 50a26 26 0 0 1-10 21"/></g><path d="M57 16 31 55h16l-5 29 28-41H52z" fill="#fff"/></svg></span><h1>React</h1><span class="status" id="status">0 poder</span><button class="iconbtn" id="menubtn" aria-label="Meny"><svg class="icon" viewBox="0 0 24 24"><path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z"/></svg></button><button id="pfbtn" aria-label="Profil" style="width:36px;height:36px;border-radius:18px;background:var(--sc-high);border:none;overflow:hidden;display:grid;place-items:center;font-weight:700;font-size:16px;cursor:pointer;flex:none;padding:0"></button></div>
+<div class="appbar wrap" style="max-width:none"><span class="logomark" aria-hidden="true"><svg viewBox="0 0 100 100"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8a5a"/><stop offset="1" stop-color="#f2552c"/></linearGradient></defs><rect width="100" height="100" rx="26" fill="url(#lg)"/><g fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="5" stroke-linecap="round"><path d="M24 50a26 26 0 0 1 10-21"/><path d="M76 50a26 26 0 0 1-10 21"/></g><path d="M57 16 31 55h16l-5 29 28-41H52z" fill="#fff"/></svg></span><h1>React</h1><span class="status" id="status">0 poder</span><button class="iconbtn" id="menubtn" aria-label="Meny"><svg class="icon" viewBox="0 0 24 24"><path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z"/></svg></button><button id="pfbtn" aria-label="Profil" style="width:40px;height:40px;min-height:0;border-radius:20px;background:var(--sc-high);border:none;overflow:hidden;display:grid;place-items:center;font-weight:700;font-size:16px;cursor:pointer;flex:none;padding:0"></button></div>
 
 <main class="wrap">
   <section id="tab-ovelser">
@@ -262,7 +264,7 @@ if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
   <div class="segmented" id="rec"><button data-rec="false">Av</button><button data-rec="true">Ta opp video</button></div>
   <p class="hint">Tar opp video med kameraet mens økten kjører, og lagrer den i historikken for sammenligning. Lav oppløsning for å spare plass.</p>
   <h3>Slaglyd (serve)</h3>
-  <div style="display:flex;gap:8px"><button id="hit-rec" class="filled" style="flex:1;justify-content:center;min-height:46px">● Ta opp lyd</button><button id="hit-play" class="outlined" style="flex:none;min-height:46px">▶</button><button id="hit-clear" class="text" style="flex:none;min-height:46px">Standard</button></div>
+  <div style="display:flex;gap:8px"><button id="hit-rec" class="filled hitb" style="flex:1;justify-content:center;min-height:46px">● Ta opp lyd</button><button id="hit-play" aria-label="Spill av slaglyd" class="outlined hitb" style="flex:none;min-height:46px">▶</button><button id="hit-clear" class="text hitb" style="flex:none;min-height:46px">Standard</button></div>
   <p class="hint" id="hit-status">Ta opp din egen slaglyd med mikrofonen (maks 3 sek). Brukes i split-step-øvelser. Uten egen lyd: hit.mp3 hvis den finnes, ellers en syntetisk smack.</p>
   <h3>Tema</h3>
   <div class="segmented" id="theme"><button data-theme="system">System</button><button data-theme="light">Lys</button><button data-theme="dark">Mørk</button></div>
@@ -279,12 +281,23 @@ if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
     <div class="segmented" id="musicduck" style="margin-top:6px"><button data-duck="true">Demp under signaler</button><button data-duck="false">Konstant volum</button></div>
     <p class="hint">Spilles og stoppes med økten. Spotify og systemvolum kan ikke styres fra nettleseren.</p>
   </div>
-  <h3>Øvelser</h3>
-  <button id="export"><svg class="icon" viewBox="0 0 24 24"><path d="M5 20h14v-2H5zm7-16L6 10h4v4h4v-4h4z"/></svg>Lagre alt til fil</button>
-  <button id="import"><svg class="icon" viewBox="0 0 24 24"><path d="M5 20h14v-2H5zm7-4l6-6h-4V6h-4v4H6z"/></svg>Hent fra fil</button>
-  <input id="imp-file" type="file" accept="application/json,.json" hidden>
-  <p class="hint">«Lagre alt til fil» tar med øvelser, rutiner og historikk, så ingenting forsvinner om du bytter enhet.</p>
+  <h3>Sikkerhetskopi</h3>
+  <button id="export"><svg class="icon" viewBox="0 0 24 24"><path d="M5 20h14v-2H5zm7-16L6 10h4v4h4v-4h4z"/></svg><span id="exptxt">Lagre sikkerhetskopi</span></button>
+  <div class="segmented" id="expvid" style="margin:6px 0"><button data-ev="true">Med videoer</button><button data-ev="false">Uten videoer</button></div>
+  <button id="import"><svg class="icon" viewBox="0 0 24 24"><path d="M5 20h14v-2H5zm7-4l6-6h-4V6h-4v4H6z"/></svg>Hent sikkerhetskopi</button>
+  <input id="imp-file" type="file" hidden>
+  <p class="hint" id="bkinfo"></p>
+  <p class="hint">Tar med øvelser, rutiner, historikk, profiler, baseline, bilder og egen slaglyd. Musikkfilen og kamerakalibreringen følger ikke med.</p>
   <button id="m-close" class="outlined" style="margin-top:12px;justify-content:center">Lukk</button>
+</div></div>
+
+<div id="restore" class="scrim" hidden><div class="sheet" role="dialog" aria-label="Hent sikkerhetskopi">
+  <div class="grab"></div><h3>Hent sikkerhetskopi</h3><p id="rs-sum"></p>
+  <button id="rs-merge" class="filled">Slå sammen med det jeg har</button>
+  <p class="hint">Legger til det som mangler. Ingenting du har, blir slettet.</p>
+  <button id="rs-replace" class="text danger">Erstatt alt med kopien</button>
+  <p class="hint" id="rs-msg"></p>
+  <button id="rs-cancel" class="outlined" style="justify-content:center">Avbryt</button>
 </div></div>
 
 <div id="connect" class="scrim" hidden><div class="sheet" role="dialog" aria-label="Koble til">
@@ -420,9 +433,10 @@ const SEED=[
 const LS='podtrener.lib.v3';
 // de fire første split-step-øvelsene slik de først ble levert; uendrede kopier byttes til ny versjon, egne endringer røres ikke
 const SS1={ss1:['Split-step → farge',.5,.5,1,2.5,16],ss2:['Split-step → retning',.5,.4,1,2.5,16],ss4:['Split-step + timing (kamera)',.7,.6,1.5,3,12]};
+const upSS=l=>l.map(e=>{const o=SS1[e.id];if(!o||e.mode!=='untilTap'||[e.name,e.servePause1,e.servePause2,e.gap,e.gapMax,e.rounds].some((x,i)=>x!==o[i]))return e;const n=SEED.find(s=>s.id===e.id);return {...n,cats:e.cats,stars:e.stars,photo:e.photo}});
 function loadLib(){try{const v=JSON.parse(localStorage.getItem(LS));if(Array.isArray(v)){let out=v.map(normEx);const K=LS+'.seeded';let known=[];try{known=JSON.parse(localStorage.getItem(K))||[]}catch{}
   const kn=new Set([...known,...out.map(e=>e.id)]);
-  if(!kn.has('mig2')){kn.add('mig2');out=out.map(e=>{const o=SS1[e.id];if(!o||e.mode!=='untilTap'||[e.name,e.servePause1,e.servePause2,e.gap,e.gapMax,e.rounds].some((x,i)=>x!==o[i]))return e;const n=SEED.find(s=>s.id===e.id);return {...n,cats:e.cats,stars:e.stars,photo:e.photo}});
+  if(!kn.has('mig2')){kn.add('mig2');out=upSS(out);
     const old=out.find(e=>e.id==='ss4');if(old&&old.serveTiming&&!kn.has('ss4m')){out.push({...SEED.find(s=>s.id==='ss4'),id:'ss4m'});kn.add('ss4m')}}
   SEED.filter(s=>/^ss\d/.test(s.id)&&!kn.has(s.id)).forEach(s=>{out.push({...s});kn.add(s.id)});
   try{localStorage.setItem(K,JSON.stringify([...kn]));localStorage.setItem(LS,JSON.stringify(out))}catch{}
@@ -462,10 +476,10 @@ function cardHtml(e,n){const need=needOf(e),dis=need>n;const tags=catsOf(e);cons
 
 /* ---------- routines ---------- */
 const RL='podtrener.routines.v1';
-function loadRoutines(){try{const v=JSON.parse(localStorage.getItem(RL));if(Array.isArray(v))return v}catch{}
-  return [{id:'r1',name:'Padel-oppvarming',steps:[{ex:'p2',reps:1},{ex:'s5',reps:1},{ex:'p3',reps:1}],rest:20,restMode:'fixed'},
+const ROUT0=()=>[{id:'r1',name:'Padel-oppvarming',steps:[{ex:'p2',reps:1},{ex:'s5',reps:1},{ex:'p3',reps:1}],rest:20,restMode:'fixed'},
     {id:'r2',name:'Skarphet før kamp',steps:[{ex:'p3',reps:2},{ex:'p1',reps:1}],rest:30,restMode:'fixed'},
-    {id:'r3',name:'Utholdenhet',steps:[{ex:'p4',reps:3}],rest:45,restMode:'fixed'}]}
+    {id:'r3',name:'Utholdenhet',steps:[{ex:'p4',reps:3}],rest:45,restMode:'fixed'}];
+function loadRoutines(){try{const v=JSON.parse(localStorage.getItem(RL));if(Array.isArray(v))return v}catch{}return ROUT0()}
 let routines=loadRoutines();const saveRoutines=()=>{try{localStorage.setItem(RL,JSON.stringify(routines))}catch{}};
 const stepObj=s=>typeof s==='string'?{ex:s,reps:1}:{ex:s.ex,reps:s.reps||1};
 function renderRoutines(){const box=$('routines'),n=connected().length;
@@ -494,7 +508,7 @@ const HL='podtrener.hist.v1';let hist=[];try{hist=JSON.parse(localStorage.getIte
 const saveHist=()=>{try{localStorage.setItem(HL,JSON.stringify(hist.slice(0,100)))}catch{}};
 /* media store (IndexedDB) */
 const idb=(()=>{let dbp;const open=()=>dbp||(dbp=new Promise((res,rej)=>{try{const r=indexedDB.open('podtrener',1);r.onupgradeneeded=()=>r.result.createObjectStore('media');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}));
- return{async put(id,blob){try{const db=await open();return await new Promise((res,rej)=>{const t=db.transaction('media','readwrite');t.objectStore('media').put(blob,id);t.oncomplete=()=>res(id);t.onerror=()=>rej(t.error)})}catch{return null}},
+ return{async put(id,blob){try{const db=await open();return await new Promise((res,rej)=>{const t=db.transaction('media','readwrite');t.objectStore('media').put(blob,id);t.oncomplete=()=>res(id);t.onerror=t.onabort=()=>rej(t.error)})}catch{return null}},
   async get(id){try{const db=await open();return await new Promise(res=>{const t=db.transaction('media','readonly');const q=t.objectStore('media').get(id);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})}catch{return null}},
   async del(id){try{const db=await open();await new Promise(res=>{const t=db.transaction('media','readwrite');t.objectStore('media').delete(id);t.oncomplete=()=>res();t.onerror=()=>res()})}catch{}}}})();
 const urlCache={},mid=()=>'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -507,6 +521,8 @@ let profiles=[];try{profiles=JSON.parse(localStorage.getItem(PF))||[]}catch{}
 if(!Array.isArray(profiles)||!profiles.length)profiles=[{id:uid(),name:'Spiller 1',photo:''}];
 let activeId=localStorage.getItem(AP)||profiles[0].id;if(!profiles.some(p=>p.id===activeId))activeId=profiles[0].id;
 const saveProfiles=()=>{try{localStorage.setItem(PF,JSON.stringify(profiles));localStorage.setItem(AP,activeId)}catch{}};
+saveProfiles();
+{const ids=new Set(profiles.map(p=>p.id)),p0=profiles[0].id;let n=0;for(const h of hist)if(h.profileId&&!ids.has(h.profileId)){h.profileId=p0;n++}if(n)saveHist()}
 const activeProfile=()=>profiles.find(p=>p.id===activeId)||profiles[0];
 /* baseline (per profil + øvelse) */
 const BL='podtrener.baseline.v1';let baselines={};try{baselines=JSON.parse(localStorage.getItem(BL))||{}}catch{}
@@ -517,6 +533,12 @@ function setBaseline(e,res){(baselines[activeId]=baselines[activeId]||{})[exKey(
 function clearBaseline(e){const m=baselines[activeId];if(m){delete m[exKey(e)];saveBaselines()}}
 /* gamification (per profile) */
 const GMS='podtrener.games.v1';let games={};try{games=JSON.parse(localStorage.getItem(GMS))||{}}catch{}
+// slår sammen to nivåtellere
+function mergeGame(a,b){a=a||{};b=b||{};return {...a,xp:Math.max(a.xp||0,b.xp||0),sessions:Math.max(a.sessions||0,b.sessions||0),streak:Math.max(a.streak||0,b.streak||0),lastDay:(b.lastDay||'')>(a.lastDay||'')?b.lastDay:(a.lastDay||''),badges:[...new Set([...(a.badges||[]),...(b.badges||[])])]}}
+{const ids=new Set(profiles.map(p=>p.id)),p0=profiles[0].id;let ch=false;
+  for(const k of Object.keys(games))if(!ids.has(k)){const o=games[k],t=games[p0];const m=mergeGame(t,o);m.xp=((t&&t.xp)||0)+(o.xp||0);m.sessions=((t&&t.sessions)||0)+(o.sessions||0);games[p0]=m;delete games[k];ch=true}
+  for(const k of Object.keys(baselines))if(!ids.has(k)){baselines[p0]={...baselines[k],...(baselines[p0]||{})};delete baselines[k];ch=true}
+  if(ch){saveBaselines();try{localStorage.setItem(GMS,JSON.stringify(games))}catch{}}}
 function curGame(){return games[activeId]||(games[activeId]={xp:0,streak:0,lastDay:'',sessions:0,badges:[]})}
 let game=curGame();
 const saveGame=()=>{try{games[activeId]=game;localStorage.setItem(GMS,JSON.stringify(games))}catch{}};
@@ -891,7 +913,7 @@ $('profilebox').addEventListener('click',e=>{const b=e.target.closest('button');
   else if(d.pfedit){const nn=prompt('Nytt navn:',activeProfile().name);if(nn&&nn.trim()){activeProfile().name=nn.trim();saveProfiles();renderProfile()}}
   else if(d.pfphoto){$('profile-photo').click()}});
 $('profile-photo').addEventListener('change',async e=>{const f=e.target.files[0];if(f){const bl=await shrinkImage(f,512,.7);const id=mid();if(await idb.put(id,bl)){const old=activeProfile().photo;activeProfile().photo=id;saveProfiles();if(old)idb.del(old);renderProfile()}}e.target.value=''});
-function syncToggles(){$('cal-status').textContent=calText();document.querySelectorAll('#rec button').forEach(x=>x.setAttribute('aria-pressed',String(recOn)===x.dataset.rec));document.querySelectorAll('#camface button').forEach(x=>x.setAttribute('aria-pressed',camFacing===x.dataset.face))}
+function syncToggles(){bkInfo();$('cal-status').textContent=calText();document.querySelectorAll('#rec button').forEach(x=>x.setAttribute('aria-pressed',String(recOn)===x.dataset.rec));document.querySelectorAll('#camface button').forEach(x=>x.setAttribute('aria-pressed',camFacing===x.dataset.face))}
 $('rec').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;recOn=b.dataset.rec==='true';if(recOn&&typeof MediaRecorder==='undefined'){recOn=false;log('Videoopptak støttes ikke her','err')}syncToggles()});
 $('camface').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;camFacing=b.dataset.face;syncToggles()});
 function playVideo(id){mediaUrl(id).then(u=>{if(!u){log('Fant ikke videoen','err');return}let o=$('vplayer');if(!o){o=document.createElement('div');o.id='vplayer';o.className='scrim';o.style.zIndex=50;o.innerHTML='<div class="sheet" style="max-width:640px"><video id="vp" controls playsinline style="width:100%;border-radius:12px;background:#000"></video><button class="outlined" id="vpc" style="width:100%;justify-content:center;margin-top:10px">Lukk</button></div>';document.body.appendChild(o);const close=()=>{o.hidden=true;try{$('vp').pause()}catch{}};o.addEventListener('click',ev=>{if(ev.target.id==='vplayer')close()});o.querySelector('#vpc').onclick=close}o.hidden=false;const v=o.querySelector('#vp');v.src=u;v.play().catch(()=>{})})}
@@ -958,20 +980,96 @@ $('editview').addEventListener('input',ev=>{const d=ev.target.dataset;if(!ed)ret
 $('editview').addEventListener('change',ev=>{if(ed&&ev.target.id==='e-stop')ed.stop=ev.target.value});
 ['servePause1','servePause2','serveInterval'].forEach(k=>$('e-'+k).addEventListener('change',e=>{if(!ed)return;const v=parseFloat(e.target.value.replace(',','.'));if(isFinite(v))ed[k]=clamp(v,0,120);e.target.value=nf(ed[k]);syncEd()}));
 ['show','gap','gapMax','rounds','mins','sets','rest','lead','podsNeeded'].forEach(k=>$('e-'+k).addEventListener('change',e=>{if(!ed)return;const v=parseFloat(e.target.value.replace(',','.'));const int=['rounds','sets','rest','lead','podsNeeded'].includes(k);if(isFinite(v))ed[k]=clamp(int?Math.round(v):v,k==='sets'?1:(int?((k==='rest'||k==='podsNeeded')?0:1):(k==='mins'?0.5:0.2)),int?999:120);e.target.value=int?ed[k]:nf(ed[k]);if(k==='sets')syncEd()}));
-$('export').onclick=()=>{try{const blob=new Blob([JSON.stringify({app:'podtrener',v:4,ovelser:lib,rutiner:routines,historikk:hist,spill:game,profiler:profiles,spillMap:games,baseline:baselines},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='podtrener-ovelser.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);log('Lagret '+lib.length+' øvelser, '+routines.length+' rutiner og historikk til fil','ok')}catch(e){log('Kunne ikke lagre fil: '+e.message,'err')}};
+/* ---- Sikkerhetskopi (zip med data.json + bilder, videoer og lyd) ---- */
+function toast(t,ms=6000){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),ms)}
+const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+async function crcBlob(b){let c=0xFFFFFFFF;const S=4<<20;for(let p=0;p<b.size;p+=S){const u=new Uint8Array(await b.slice(p,p+S).arrayBuffer());for(let i=0;i<u.length;i++)c=CRCT[(c^u[i])&255]^(c>>>8)}return (c^0xFFFFFFFF)>>>0}
+async function zipMake(files,prog){const parts=[],cd=[];let off=0,n=0;const enc=new TextEncoder(),D=new Date(),dt=((D.getFullYear()-1980)<<9)|((D.getMonth()+1)<<5)|D.getDate(),tm=(D.getHours()<<11)|(D.getMinutes()<<5)|(D.getSeconds()>>1);
+  const head=(sig,len,nm,crc,size,o)=>{const u=new Uint8Array(len+nm.length),v=new DataView(u.buffer);v.setUint32(0,sig,true);let p=4;if(o!=null){v.setUint16(p,20,true);p+=2}
+    v.setUint16(p,20,true);v.setUint16(p+2,0x800,true);v.setUint16(p+4,0,true);v.setUint16(p+6,tm,true);v.setUint16(p+8,dt,true);v.setUint32(p+10,crc,true);v.setUint32(p+14,size,true);v.setUint32(p+18,size,true);v.setUint16(p+22,nm.length,true);if(o!=null)v.setUint32(42,o,true);u.set(nm,len);return u};
+  for(const f of files){prog&&prog(++n,files.length);const nm=enc.encode(f.name),crc=await crcBlob(f.blob);if(off+f.blob.size>4e9)throw new Error('kopien blir for stor. Prøv uten videoer');
+    const h=head(0x04034b50,30,nm,crc,f.blob.size);parts.push(h,f.blob);cd.push(head(0x02014b50,46,nm,crc,f.blob.size,off));off+=h.length+f.blob.size}
+  const cs=cd.reduce((a,b)=>a+b.length,0),e=new Uint8Array(22),v=new DataView(e.buffer);v.setUint32(0,0x06054b50,true);v.setUint16(8,cd.length,true);v.setUint16(10,cd.length,true);v.setUint32(12,cs,true);v.setUint32(16,off,true);
+  return new Blob([...parts,...cd,e],{type:'application/zip'})}
+async function zipOpen(file){const bad=()=>new Error('fila er skadet eller ikke lastet helt ned');const ts=Math.max(0,file.size-65557),t=new DataView(await file.slice(ts).arrayBuffer());let e=-1;for(let i=t.byteLength-22;i>=0;i--)if(t.getUint32(i,true)===0x06054b50){e=i;break}if(e<0)throw bad();
+  const n=t.getUint16(e+10,true),cs=t.getUint32(e+12,true),co=t.getUint32(e+16,true),u=new Uint8Array(await file.slice(co,co+cs).arrayBuffer()),v=new DataView(u.buffer),m=new Map();let p=0;
+  for(let i=0;i<n;i++){if(p+46>u.length||v.getUint32(p,true)!==0x02014b50)throw bad();const nl=v.getUint16(p+28,true),xl=v.getUint16(p+30,true),cl=v.getUint16(p+32,true);
+    m.set(new TextDecoder().decode(u.subarray(p+46,p+46+nl)),{meth:v.getUint16(p+10,true),crc:v.getUint32(p+16,true),cs:v.getUint32(p+20,true),off:v.getUint32(p+42,true)});p+=46+nl+xl+cl}
+  return {names:[...m.keys()],async get(name,type){const x=m.get(name);if(!x)return null;const h=new DataView(await file.slice(x.off,x.off+30).arrayBuffer()),st=x.off+30+h.getUint16(26,true)+h.getUint16(28,true);let b=file.slice(st,st+x.cs);
+    if(x.meth===8)b=await new Response(b.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob();else if(x.meth!==0)throw bad();
+    if(await crcBlob(b)!==x.crc)throw bad();return new Blob([await b.arrayBuffer()],{type:type||''})}}}
+const tell=(n,a,b)=>n+' '+(n===1?a:b);let expVid=true;const BK='podtrener.backup';
+const SEEDK=LS+'.seeded',mb=n=>n<1e5?'under 0,1 MB':nf(n/1e6)+' MB';
+function mediaRefs(vid){const r=new Map();for(const e of lib)if(e.photo)r.set(e.photo,'bilde');for(const p of profiles)if(p.photo)r.set(p.photo,'bilde');if(vid)for(const h of hist)if(h.video)r.set(h.video,'video');r.set(HITKEY,'lyd');return r}
+let bkN=0;
+async function bkInfo(){document.querySelectorAll('#expvid button').forEach(b=>b.setAttribute('aria-pressed',String(expVid)===b.dataset.ev));const my=++bkN;let sz=0,c={bilde:0,video:0,lyd:0};
+  for(const[id,k]of mediaRefs(expVid)){const b=await idb.get(id);if(b){sz+=b.size;c[k]++}}if(my!==bkN)return;let last='';try{last=localStorage.getItem(BK)||''}catch{}
+  $('bkinfo').textContent=(last?'Sist lagret '+new Date(+last).toLocaleDateString('nb-NO',{day:'numeric',month:'long',year:'numeric'})+'. ':'Du har ikke lagret noen sikkerhetskopi her ennå. ')+tell(c.bilde,'bilde','bilder')+(expVid?', '+tell(c.video,'video','videoer'):'')+(c.lyd?', egen slaglyd':'')+' – '+mb(sz)+'.'}
+$('expvid').addEventListener('click',e=>{const b=e.target.closest('button');if(b){expVid=b.dataset.ev==='true';bkInfo()}});
+const EXT={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','video/webm':'webm','video/mp4':'mp4','audio/webm':'webm','audio/mp4':'m4a','audio/ogg':'ogg'};
+async function makeBackup(vid,prog){const files=[],medier=[];
+  for(const[id,k]of mediaRefs(vid)){const b=await idb.get(id);if(!b)continue;const ty=b.type||'',nm=k+'/'+id+'.'+(EXT[ty.split(';')[0]]||'bin');medier.push({id,fil:nm,type:ty});files.push({name:nm,blob:b})}
+  const have=new Set(medier.map(m=>m.id));let seeded=[];try{seeded=JSON.parse(localStorage.getItem(SEEDK))||[]}catch{}
+  const data={app:'podtrener',v:5,laget:Date.now(),ovelser:lib,rutiner:routines,historikk:hist.map(h=>h.video&&!have.has(h.video)?{...h,video:''}:h),profiler:profiles,aktiv:activeId,spillMap:games,baseline:baselines,seeded,farger:colorMap,anker:anchorId,tema:themePref,medier};
+  files.unshift({name:'data.json',blob:new Blob([JSON.stringify(data)],{type:'application/json'})});return zipMake(files,prog)}
+$('export').onclick=async()=>{const b=$('export'),x=$('exptxt');b.disabled=true;try{saveGame();const z=await makeBackup(expVid,(i,n)=>{x.textContent='Pakker '+i+' av '+n+' …'});const D=new Date(),p=n=>String(n).padStart(2,'0');
+    const a=document.createElement('a');a.href=URL.createObjectURL(z);a.download='react-sikkerhetskopi-'+D.getFullYear()+'-'+p(D.getMonth()+1)+'-'+p(D.getDate())+'.zip';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},60000);
+    try{localStorage.setItem(BK,String(Date.now()))}catch{};toast('Sikkerhetskopien ('+mb(z.size)+') ligger i Nedlastinger.')}
+  catch(e){toast('Kunne ikke lage sikkerhetskopi: '+e.message)}finally{b.disabled=false;x.textContent='Lagre sikkerhetskopi';bkInfo()}};
 $('import').onclick=()=>$('imp-file').click();
-$('imp-file').addEventListener('change',ev=>{const f=ev.target.files[0];if(!f)return;const rd=new FileReader();
-  rd.onload=()=>{try{const data=JSON.parse(rd.result);const arr=Array.isArray(data)?data:data.ovelser;if(!Array.isArray(arr))throw new Error('fant ingen øvelser');
-    const have=new Set(lib.map(x=>x.id));let add=0;for(const e of arr){const x={...DEF,...e};if(!x.id||have.has(x.id))x.id=uid();lib.push(x);have.add(x.id);add++}saveLib();
-    let ra=0;if(Array.isArray(data.rutiner)){const rh=new Set(routines.map(x=>x.id));for(const r of data.rutiner){const x={id:'',name:'',steps:[],rest:30,...r};if(!x.id||rh.has(x.id))x.id=uid();routines.push(x);rh.add(x.id);ra++}saveRoutines();renderRoutines()}
-    if(Array.isArray(data.historikk)){const seen=new Set(hist.map(h=>h.at+'|'+h.name));for(const h of data.historikk)if(!seen.has(h.at+'|'+h.name))hist.push(h);hist.sort((a,b)=>b.at-a.at);saveHist()}
-    if(data.spill){const gg=data.spill;game.xp=Math.max(game.xp,gg.xp||0);game.sessions=Math.max(game.sessions,gg.sessions||0);game.streak=Math.max(game.streak,gg.streak||0);game.badges=[...new Set([...(game.badges||[]),...(gg.badges||[])])];if(gg.lastDay>game.lastDay)game.lastDay=gg.lastDay;saveGame()}
-    if(data.profiler&&Array.isArray(data.profiler)){const have=new Set(profiles.map(p=>p.id));for(const p of data.profiler)if(p&&p.id&&!have.has(p.id)){profiles.push({id:p.id,name:p.name||'Spiller',photo:p.photo||''});have.add(p.id)}saveProfiles()}
-    if(data.spillMap)for(const k in data.spillMap)if(!games[k])games[k]=data.spillMap[k];try{localStorage.setItem(GMS,JSON.stringify(games))}catch{}
-    if(data.baseline)for(const k in data.baseline){baselines[k]=Object.assign(baselines[k]||{},data.baseline[k])}saveBaselines();
-    renderPfBtn();renderHist()
-    renderLib();log('Hentet '+add+' øvelser'+(ra?', '+ra+' rutiner':'')+(data.historikk?', og historikk':''),'ok')}catch(e){log('Kunne ikke lese fila: '+e.message,'err')}finally{ev.target.value=''}};
-  rd.readAsText(f)});
+let rs=null;
+const okId=x=>typeof x==='string'&&/^[\w-]{1,80}$/.test(x);
+async function readBackup(f){const sig=new Uint8Array(await f.slice(0,2).arrayBuffer());let zip=null,base='',d;
+  if(sig[0]===0x50&&sig[1]===0x4b){zip=await zipOpen(f);const n=zip.names.find(x=>/(^|\/)data\.json$/.test(x));if(!n)throw new Error('dette er ikke en sikkerhetskopi fra React');base=n.slice(0,-9);d=JSON.parse(await (await zip.get(n)).text())}
+  else{try{d=JSON.parse(await f.text())}catch{throw new Error('dette er ikke en sikkerhetskopi fra React')}}
+  if(Array.isArray(d))d={ovelser:d};if(!d||!Array.isArray(d.ovelser))throw new Error('fant ingen øvelser i fila');
+  const arr=x=>Array.isArray(x)?x.filter(y=>y&&typeof y==='object'):[],obj=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};
+  let L=arr(d.ovelser).map(e=>{const x=normEx(e);if(!okId(x.id))x.id=uid();if(!okId(x.photo))x.photo='';return x});if(!(d.v>=5))L=upSS(L);
+  const PR=arr(d.profiler).filter(p=>okId(p.id)).map(p=>({id:p.id,name:String(p.name||'Spiller'),photo:okId(p.photo)?p.photo:''}));
+  const R=arr(d.rutiner).map(r=>({id:'',name:'',rest:30,restMode:'fixed',...r,steps:Array.isArray(r.steps)?r.steps:[]}));for(const r of R)if(!okId(r.id))r.id=uid();
+  const H=arr(d.historikk).filter(h=>isFinite(h.at)).map(h=>({...h,exId:okId(h.exId)?h.exId:'',video:okId(h.video)?h.video:'',profileId:okId(h.profileId)?h.profileId:(PR[0]?PR[0].id:'')}));
+  // eldre kopier kan ha økter fra en profil som ikke ble lagret
+  const pid=new Set(PR.map(p=>p.id));if(PR.length)for(const h of H)if(!pid.has(h.profileId))h.profileId=PR[0].id;
+  let G=obj(d.spillMap);if(!Object.keys(G).length&&d.spill)G={'':d.spill};
+  const B={...obj(d.baseline)};if(PR.length){const p0=PR[0].id;G={...G};for(const k of Object.keys(G))if(!pid.has(k)){const t=G[p0]||{},m=mergeGame(t,G[k]);m.xp=(t.xp||0)+(G[k].xp||0);m.sessions=(t.sessions||0)+(G[k].sessions||0);G[p0]=m;delete G[k]}for(const k of Object.keys(B))if(!pid.has(k)){B[p0]={...B[k],...(B[p0]||{})};delete B[k]}}
+  const M=zip?arr(d.medier).filter(m=>okId(m.id)&&typeof m.fil==='string'):[];
+  return {d,zip,base,L,R,H,PR,G,B,M}}
+$('imp-file').addEventListener('change',async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;
+  try{rs=await readBackup(f);const n=k=>rs.M.filter(m=>m.fil.startsWith(k)).length;$('rs-sum').textContent=(rs.d.laget?'Kopi fra '+new Date(rs.d.laget).toLocaleString('nb-NO',{dateStyle:'long',timeStyle:'short'})+': ':'Kopien har ')+rs.L.length+' øvelser, '+rs.R.length+' rutiner, '+rs.H.length+' økter, '+(rs.PR.length||1)+' profil'+(rs.PR.length>1?'er':'')+(rs.M.length?', '+tell(n('bilde'),'bilde','bilder')+', '+tell(n('video'),'video','videoer')+(n('lyd')?' og egen slaglyd':''):'')+'.';
+    $('rs-msg').textContent='';closeMenu();$('restore').hidden=false}catch(e){toast('Kunne ikke lese fila: '+e.message+'.')}});
+const same=(a,b)=>{const k=o=>JSON.stringify(o,(q,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((r,x)=>(r[x]=v[x],r),{}):v);return k(a)===k(b)};
+// slår sammen to lister: lik id og innhold hoppes over, uendrede standardvarer viker, ekte konflikter beholdes som kopi
+function mergeList(cur,inc,std){const out=cur.map(x=>({...x})),ix=new Map(out.map((x,i)=>[x.id,i]));let add=0;for(const x of inc){if(!ix.has(x.id)){ix.set(x.id,out.length);out.push(x);add++;continue}const i=ix.get(x.id),me=out[i],st=std.find(y=>y.id===x.id);if(same(me,x)||(st&&same(x,st)))continue;
+    if(st&&same(me,st)){out[i]=x;add++;continue}
+    const nm=x.name+' (fra kopi)';if(out.some(y=>y.name===nm&&same({...y,id:'',name:''},{...x,id:'',name:''})))continue;out.push({...x,id:uid(),name:nm});add++}
+  return {out,add}}
+async function doRestore(replace){const {d,zip,base,L,R,H,PR,G,B,M}=rs;const btns=['rs-merge','rs-replace','rs-cancel'];btns.forEach(b=>$(b).disabled=true);const put=[],KEYS=[LS,SEEDK,RL,HL,PF,AP,GMS,BL,CM,AK,TH],old={};
+  try{let nl,nr,nh,np,na,ng,nb,add=0;const seedIds=['mig2',...SEED.map(s=>s.id).filter(i=>!/^ss/.test(i))];let sd=Array.isArray(d.seeded)?d.seeded.filter(okId):[...seedIds,...L.map(e=>e.id)];
+    const blank=profiles.length===1&&!profiles[0].photo&&!hist.length&&!((games[profiles[0].id]||{}).xp);
+    if(replace){nl=L;nr=R;np=PR.length?PR:[{id:profiles[0].id,name:profiles[0].name,photo:''}];nh=H.map(h=>({...h,profileId:h.profileId||np[0].id}));ng={};for(const k in G)ng[k||np[0].id]=G[k];nb=B;na=np.some(p=>p.id===d.aktiv)?d.aktiv:np[0].id}
+    else{const a=mergeList(lib,L,SEED),b=mergeList(routines,R,ROUT0());nl=a.out;nr=b.out;
+      np=blank&&PR.length?[]:profiles.map(p=>({...p}));const byId=new Map(np.map(p=>[p.id,p]));for(const p of PR){const m=byId.get(p.id);if(!m){np.push(p);byId.set(p.id,p)}else if(!m.photo&&p.photo)m.photo=p.photo}
+      na=blank&&PR.length?(byId.has(d.aktiv)?d.aktiv:np[0].id):activeId;const p0=np[0].id,key=h=>h.at+'|'+h.name;nh=hist.map(h=>({...h}));const seen=new Map(nh.map(h=>[key(h),h]));
+      for(const h of H){const m=seen.get(key(h));if(m){if(!m.video&&h.video)m.video=h.video;continue}const x={...h,profileId:h.profileId||p0};nh.push(x);seen.set(key(x),x);add++}
+      ng={...games};if(blank&&PR.length)delete ng[profiles[0].id];for(const k in G){const t=k||p0;ng[t]=mergeGame(ng[t],G[k])}
+      nb={...baselines};for(const k in B)nb[k]={...B[k],...(nb[k]||{})};let mine=[];try{mine=JSON.parse(localStorage.getItem(SEEDK))||[]}catch{}sd=[...new Set([...mine,...sd])]}
+    nh.sort((a,b)=>b.at-a.at);
+    const need=new Set([HITKEY,...nl.map(e=>e.photo),...np.map(p=>p.photo),...nh.map(h=>h.video)].filter(Boolean));let i=0;const todo=M.filter(m=>need.has(m.id));
+    for(const m of todo){$('rs-msg').textContent='Henter '+(++i)+' av '+todo.length+' bilder, videoer og lyder …';const had=await idb.get(m.id);if(had&&!(replace&&m.id===HITKEY))continue;
+      const bl=await zip.get(base+m.fil,m.type);if(!bl)continue;if(!await idb.put(m.id,bl))throw new Error('det er ikke nok lagringsplass på enheten');put.push([m.id,had])}
+    for(const k of KEYS)old[k]=localStorage.getItem(k);
+    const w=(k,v)=>localStorage.setItem(k,v);w(LS,JSON.stringify(nl));w(SEEDK,JSON.stringify(sd));w(RL,JSON.stringify(nr));w(HL,JSON.stringify(nh));w(PF,JSON.stringify(np));w(AP,na);w(GMS,JSON.stringify(ng));w(BL,JSON.stringify(nb));
+    if(replace){if(d.farger&&typeof d.farger==='object')w(CM,JSON.stringify(d.farger));if(typeof d.anker==='string')w(AK,d.anker);if(['system','light','dark'].includes(d.tema))w(TH,d.tema);
+      const keep=new Set(need);if(zip&&!M.some(m=>m.id===HITKEY))keep.delete(HITKEY);for(const id of mediaRefs(true).keys())if(!keep.has(id))await idb.del(id)}
+    try{sessionStorage.setItem('podtrener.msg',replace?'Alt er hentet fra sikkerhetskopien.':'Sikkerhetskopien er slått sammen. '+(add?tell(add,'ny økt','nye økter')+' ble lagt til.':'Ingen nye økter.'))}catch{}
+    location.reload()}
+  catch(e){for(const k in old){try{old[k]==null?localStorage.removeItem(k):localStorage.setItem(k,old[k])}catch{}}for(const[id,had]of put){if(had)await idb.put(id,had);else await idb.del(id)}
+    btns.forEach(b=>$(b).disabled=false);$('rs-msg').textContent='Ble ikke hentet: '+e.message+'. Dataene dine er som før.'}}
+$('rs-merge').onclick=()=>doRestore(false);
+$('rs-replace').onclick=()=>{if(confirm('Erstatte alt i appen med kopien? Det du har nå, slettes og kan ikke hentes tilbake.'))doRestore(true)};
+$('rs-cancel').onclick=()=>{rs=null;$('restore').hidden=true};
+try{const m=sessionStorage.getItem('podtrener.msg');if(m){sessionStorage.removeItem('podtrener.msg');toast(m)}}catch{}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch{} // be nettleseren om å ikke rydde bort dataene
 
 /* ---- Koble til andre mobiler (PeerJS) ---- */
 let peer=null,myRole='host',guestConn=null,guestLit=false,guestLitAt=0,guestWake=null;
@@ -1037,6 +1135,6 @@ $('hit-clear').onclick=async()=>{try{await idb.del(HITKEY)}catch(_){}hitBuf=null
 
 renderPods();renderLib();renderHist();renderPfBtn();go('ovelser');log('Klar. Legg til poder og velg en øvelse.','');
 if(navigator.bluetooth&&navigator.bluetooth.getDevices)setTimeout(()=>reconnectKnown(true),400);
-window.__t={trimHit,serveCueSeq,padelHit,calibrateCam,landing,get camOffset(){return camOffset},AC,addPod,runOne,run:runOne,runRoutine,openEd,go,activeProfile,get lib(){return lib},get routines(){return routines},get connected(){return connected()},get hist(){return hist},get ed(){return ed},get profiles(){return profiles},get activeId(){return activeId}};
+window.__t={idb,mediaUrl,get routinesNow(){return routines},get games(){return games},get baselines(){return baselines},trimHit,serveCueSeq,padelHit,calibrateCam,landing,get camOffset(){return camOffset},AC,addPod,runOne,run:runOne,runRoutine,openEd,go,activeProfile,get lib(){return lib},get routines(){return routines},get connected(){return connected()},get hist(){return hist},get ed(){return ed},get profiles(){return profiles},get activeId(){return activeId}};
 }
 </script></body></html>
