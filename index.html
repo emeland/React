@@ -122,6 +122,8 @@ textarea{min-height:64px;resize:vertical}input:focus,textarea:focus,select:focus
 #run.on{display:flex}
 #rbig{font-size:min(32vw,210px);font-weight:400;line-height:.9;font-family:'Anton',Impact,sans-serif;display:grid;place-items:center}
 #rbig svg{width:min(56vw,56vh);height:min(56vw,56vh)}
+#rbig .pst{display:flex;flex-direction:column;align-items:center;gap:3vh}#rbig .pst span{font-size:min(25vw,24vh);line-height:1.1;text-transform:uppercase}#rbig svg.pbig{width:min(88vw,70vh);height:auto;aspect-ratio:5/3}
+@media (max-height:500px){#rbig .pst{gap:1vh}#rbig .pst span{font-size:19vh}#rbig svg.pbig{width:70vh}#rmsg{margin-top:4px}#rstop{bottom:16px;right:16px}}
 #rbig svg.swing{position:absolute;inset:0;width:100%;height:100%;max-width:none;z-index:0;pointer-events:none}#rmsg,#rleft,#rset,#rcam,#rstop,#rpods{z-index:1}#rmsg{position:relative;text-shadow:0 1px 6px #000}
 #rmsg{font-size:22px;font-weight:600;margin-top:12px;padding:0 24px}
 #rleft{position:absolute;top:calc(16px + env(safe-area-inset-top));right:16px;border:2px solid #fff;border-radius:20px;padding:4px 16px;font-size:20px;font-weight:700}
@@ -334,7 +336,10 @@ const COLORS=[['Rød',255,0,0,'#f5142a'],['Blå',0,0,255,'#0a5cff'],['Grønn',0,
 const ARROWS=[['Fram',0],['Høyre',90],['Bak',180],['Venstre',270],['Fram-høyre',45],['Bak-høyre',135],['Bak-venstre',225],['Fram-venstre',315]];
 const NUMS=[1,2,3,4,5,6,7,8].map(n=>[String(n),n]);
 const SHAPES=[['Sirkel','circle'],['Trekant','20,3 37,36 3,36'],['Firkant','rect'],['Rombe','20,2 38,20 20,38 2,20'],['Femkant','20,3 37,16 30,37 10,37 3,16'],['Sekskant','11,5 29,5 38,20 29,35 11,35 2,20'],['Åttekant','13,3 27,3 37,13 37,27 27,37 13,37 3,27 3,13'],['Stjerne','20,2 25,15 39,15 28,24 32,38 20,29 8,38 12,24 1,15 15,15']];
-const CAT={c:COLORS,a:ARROWS,n:NUMS,s:SHAPES};const CATS=[['c','Farger'],['a','Piler'],['n','Tall'],['s','Former']];
+// padelslag: navn, kort beskjed, uttale for norsk stemme, ballbane sett fra siden (glass til venstre, nett i midten), treffpunkt
+const STROKES=[['Volley','Mot nettet','Vålli','M40 32 L84 52','M92 22 L40 32',40,32],['Bandeja','Rygg, slå høyt og kontrollert','Bandeha','M28 12 Q64 4 93 52','',28,12],['Víbora','Rygg, slå med sideskru','Vibora','M30 16 Q58 20 76 53 Q86 40 95 45','',30,16],['Glass','Vent på ballen fra veggen','Glass','M24 42 Q52 10 88 52','M44 26 L17 54 L5 36 L24 42',24,42],['Lob','Høyt og dypt','Låbb','M20 44 Q56 -34 92 52','',20,44],['Smash','Full kraft','Smæsj','M36 10 L66 53 L94 8','',36,10],['Bajada','Høyt fra glasset, slå ned','Bahada','M20 14 L82 53','M5 22 L20 14',20,14],['Chiquita','Lavt mot føttene','Tsjikita','M22 44 Q50 24 68 53','',22,44]];
+function strokeSvg(i,fill,big){const k=STROKES[i],w=big?3:7,id='ah'+i+(big?'b':'s');return `<svg viewBox="0 0 100 60" class="${big?'pbig':''}" width="100%" height="100%" fill="none" stroke-linecap="round" stroke-linejoin="round"><defs><marker id="${id}" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="${big?4.5:3}" markerHeight="${big?4.5:3}" orient="auto"><path d="M0 0L10 5L0 10z" fill="${big?'#d8f23a':fill}"/></marker></defs>${big?`<path d="M2 56H98" stroke="${fill}" stroke-width="1.5" opacity=".6"/><path d="M3 56V16" stroke="#7fd3ff" stroke-width="2.5"/><path d="M50 56V41" stroke="${fill}" stroke-width="2"/>`:''}${k[4]&&big?`<path d="${k[4]}" stroke="${fill}" stroke-width="2" stroke-dasharray="1 4.5"/>`:''}<path d="${k[3]}" stroke="${big?'#d8f23a':fill}" stroke-width="${w}" marker-end="url(#${id})"/><circle cx="${k[5]}" cy="${k[6]}" r="${big?4:8}" fill="${big?'#f2552c':fill}"/></svg>`}
+const CAT={c:COLORS,a:ARROWS,n:NUMS,s:SHAPES,p:STROKES};const CATS=[['c','Farger'],['a','Piler'],['p','Padelslag'],['n','Tall'],['s','Former']];
 const $=i=>document.getElementById(i),logEl=$('log');
 const log=(m,c='')=>{const t=new Date().toLocaleTimeString('nb-NO');logEl.innerHTML+=`<span class="${c}">${t}  ${m}</span>\n`;logEl.scrollTop=logEl.scrollHeight};
 const nf=n=>String(+(+n).toFixed(2)).replace('.',',');const clamp=(v,a,z)=>Math.min(z,Math.max(a,v));
@@ -346,6 +351,7 @@ const tokName=t=>CAT[tcat(t)][tidx(t)][0];
 function glyph(t,fill){const k=tcat(t),i=tidx(t);fill=fill||'var(--on-surface)';
   return k==='c'?`<span class="glyph"><span style="display:inline-block;width:26px;height:26px;border-radius:50%;background:${COLORS[i][4]};border:1px solid var(--outline-variant)"></span></span>`
    :k==='a'?`<span class="glyph">${arrowSvg(ARROWS[i][1],fill)}</span>`
+   :k==='p'?`<span class="glyph">${strokeSvg(i,fill)}</span>`
    :k==='n'?`<span class="glyph">${NUMS[i][0]}</span>`:`<span class="glyph">${shapeSvg(i,fill)}</span>`}
 
 /* ---------- BLE ---------- */
@@ -408,8 +414,8 @@ const NOGRP='Uten gruppe';
 const DEF={name:'',note:'',cats:[],stars:0,photo:'',podsNeeded:0,cues:['c0','c1','c2'],mean:{},output:'pods',lit:true,podColor:'fast',anchor:false,startOnHit:false,adaptive:false,camera:false,serveCue:false,serveTiming:false,servePause1:0.6,servePause2:0.6,serveInterval:0,serveVar:false,serveFeint:false,twist:'none',stop:'',mode:'untilTap',show:1.5,gap:3,rnd:false,gapMax:5,durType:'rounds',rounds:20,mins:1,sets:1,rest:30,lead:5,sound:'av'};
 const normEx=x=>{const e={...DEF,...x};if(!Array.isArray(e.cats))e.cats=e.cat?[e.cat]:[];delete e.cat;return e};
 const catsOf=e=>(e.cats&&e.cats.length)?e.cats:[];
-const SEEDCAT={s1:'BlazePod',s2:'BlazePod',s3:'BlazePod',s4:'BlazePod',s5:'Skjerm',s6:'Skjerm',s7:'Skjerm',s8:'Kombo',p1:'Padel',p2:'Padel',p3:'Padel',p4:'Padel',ss1:'Split-step',ss2:'Split-step',ss3:'Split-step',ss4:'Split-step',ss5:'Split-step',ss6:'Split-step'};
-const SEEDPODS={s1:4,s2:1,s3:4,s4:1,s8:2,p1:4,p2:3,p3:2,p4:1,ss1:0,ss2:0,ss3:4,ss4:0,ss5:0,ss6:0};
+const SEEDCAT={s1:'BlazePod',s2:'BlazePod',s3:'BlazePod',s4:'BlazePod',s5:'Skjerm',s6:'Skjerm',s7:'Skjerm',s8:'Kombo',p1:'Padel',p2:'Padel',p3:'Padel',p4:'Padel',ps1:'Padel',ps2:'Split-step',ps3:'Split-step',ss1:'Split-step',ss2:'Split-step',ss3:'Split-step',ss4:'Split-step',ss5:'Split-step',ss6:'Split-step'};
+const SEEDPODS={s1:4,s2:1,s3:4,s4:1,s8:2,p1:4,p2:3,p3:2,p4:1,ss1:0,ss2:0,ss3:4,ss4:0,ss5:0,ss6:0,ps1:0,ps2:0,ps3:0};
 const SEED=[
  {id:'s1',name:'Tank tap-agility',note:'Fire poder foran deg. Trykk den som lyser, ny etter 1 sekund. 10 treff.',output:'pods',mode:'untilTap',gap:1,durType:'rounds',rounds:10},
  {id:'s2',name:'Squash-reaksjon',note:'Én pod. Lyser i opptil 5 sekunder – trykk før den slukker. 45 sekunder.',output:'pods',mode:'timed',show:5,gap:0.3,durType:'time',mins:0.75},
@@ -429,6 +435,9 @@ const SEED=[
  {id:'ss4',name:'Split-step metronom',note:'Fast slagrytme: et padelslag hvert 4. sekund. Land split-steppet rett før hvert slag, og reager på fargen (vises 1,2 s). God for å groove timingen.',cues:['c0','c1','c2','c3'],output:'screen',serveCue:true,servePause1:0.6,servePause2:0.5,serveInterval:4,mode:'timed',show:1.2,durType:'rounds',rounds:12},
  {id:'ss5',name:'Split-step + timing (kamera)',note:'Kameraet måler hvor presist split-steppet ditt lander i forhold til slaglyden. Slå på kameratilgang. Sikt på «før kontakt».',cues:['c0','c1','c2','c3'],output:'screen',serveCue:true,serveTiming:true,servePause1:0.7,servePause2:0.6,serveInterval:0,mode:'timed',show:1.2,gap:1.5,rnd:true,gapMax:3,durType:'rounds',rounds:12},
  {id:'ss6',name:'Les racketen (finter)',note:'Svingene har ulikt tempo, og noen stopper før ballen. Split-step bare når racketen faktisk treffer, og reager på pilen.',cues:['a4','a5','a6','a7'],output:'screen',serveCue:true,serveVar:true,serveFeint:true,servePause1:0.8,servePause2:0.3,serveInterval:0,mode:'timed',show:1.2,gap:1,rnd:true,gapMax:2.5,durType:'rounds',rounds:14},
+ {id:'ps1',name:'Padelslag – skyggetrening',note:'Slaget vises og leses opp. Flytt deg, slå slaget uten ball, og kom tilbake til utgangsposisjon.',cues:['p0','p1','p2','p3','p4'],output:'screen',mode:'timed',show:2,gap:2,durType:'rounds',rounds:20,sound:'stemme'},
+ {id:'ps2',name:'Split-step → padelslag',note:'Land split-steppet rett før racketen treffer. Så får du slaget: flytt deg og slå det uten ball.',cues:['p0','p1','p2','p3','p4'],output:'screen',serveCue:true,servePause1:0.8,servePause2:0.2,mode:'timed',show:2,gap:1.5,rnd:true,gapMax:2.5,durType:'rounds',rounds:16,sound:'stemme'},
+ {id:'ps3',name:'Frem eller tilbake?',note:'Volley betyr frem mot nettet, glass betyr tilbake og vent på veggen. Ulikt tempo og finter, så du må lese racketen.',cues:['p0','p3'],output:'screen',serveCue:true,serveVar:true,serveFeint:true,servePause1:0.8,servePause2:0.2,mode:'timed',show:1.5,gap:1.5,rnd:true,gapMax:2.5,durType:'rounds',rounds:14,sound:'stemme'},
 ].map(x=>normEx({...x,cats:x.cats||(SEEDCAT[x.id]?[SEEDCAT[x.id]]:[]),podsNeeded:x.podsNeeded!=null?x.podsNeeded:(SEEDPODS[x.id]||(x.output!=='screen'?1:0))}));
 const LS='podtrener.lib.v3';
 // de fire første split-step-øvelsene slik de først ble levert; uendrede kopier byttes til ny versjon, egne endringer røres ikke
@@ -438,7 +447,7 @@ function loadLib(){try{const v=JSON.parse(localStorage.getItem(LS));if(Array.isA
   const kn=new Set([...known,...out.map(e=>e.id)]);
   if(!kn.has('mig2')){kn.add('mig2');out=upSS(out);
     const old=out.find(e=>e.id==='ss4');if(old&&old.serveTiming&&!kn.has('ss4m')){out.push({...SEED.find(s=>s.id==='ss4'),id:'ss4m'});kn.add('ss4m')}}
-  SEED.filter(s=>/^ss\d/.test(s.id)&&!kn.has(s.id)).forEach(s=>{out.push({...s});kn.add(s.id)});
+  SEED.filter(s=>/^(ss|ps)\d/.test(s.id)&&!kn.has(s.id)).forEach(s=>{out.push({...s});kn.add(s.id)});
   try{localStorage.setItem(K,JSON.stringify([...kn]));localStorage.setItem(LS,JSON.stringify(out))}catch{}
   return out}}catch{}
   try{localStorage.setItem(LS+'.seeded',JSON.stringify(['mig2',...SEED.map(s=>s.id)]))}catch{}return SEED.map(x=>({...x}))}
@@ -796,6 +805,7 @@ async function runDrill(e,stepLabel){
             paint('#0b0d10',`<span style="color:${COLORS[i][4]};font-size:min(18vw,130px)">${COLORS[wn][0]}</span>`,'Følg fargen');spoken=COLORS[i][0]}
           else paint(COLORS[i][4],'',isStop?'Stå stille':'','#0b0d10')}
         else if(k==='a')paint('#0b0d10',arrowSvg(ARROWS[i][1],'#fff'),isStop?'Stå stille':'');
+        else if(k==='p'){paint('#0b0d10',`<div class="pst">${strokeSvg(i,'#fff',true)}<span>${STROKES[i][0]}</span></div>`,isStop?'Stå stille':STROKES[i][1]);spoken=STROKES[i][2]}
         else if(k==='n')paint('#0b0d10','<span>'+NUMS[i][0]+'</span>',isStop?'Stå stille':'');
         else paint('#0b0d10',shapeSvg(i,'#fff'),isStop?'Stå stille':'');
       } else paint('#0b0d10','','Løp til '+COLORS[ci][0].toLowerCase()+' pod');
@@ -1044,7 +1054,7 @@ function mergeList(cur,inc,std){const out=cur.map(x=>({...x})),ix=new Map(out.ma
     const nm=x.name+' (fra kopi)';if(out.some(y=>y.name===nm&&same({...y,id:'',name:''},{...x,id:'',name:''})))continue;out.push({...x,id:uid(),name:nm});add++}
   return {out,add}}
 async function doRestore(replace){const {d,zip,base,L,R,H,PR,G,B,M}=rs;const btns=['rs-merge','rs-replace','rs-cancel'];btns.forEach(b=>$(b).disabled=true);const put=[],KEYS=[LS,SEEDK,RL,HL,PF,AP,GMS,BL,CM,AK,TH],old={};
-  try{let nl,nr,nh,np,na,ng,nb,add=0;const seedIds=['mig2',...SEED.map(s=>s.id).filter(i=>!/^ss/.test(i))];let sd=Array.isArray(d.seeded)?d.seeded.filter(okId):[...seedIds,...L.map(e=>e.id)];
+  try{let nl,nr,nh,np,na,ng,nb,add=0;const seedIds=['mig2',...SEED.map(s=>s.id).filter(i=>!/^(ss|ps)/.test(i))];let sd=Array.isArray(d.seeded)?d.seeded.filter(okId):[...seedIds,...L.map(e=>e.id)];
     const blank=profiles.length===1&&!profiles[0].photo&&!hist.length&&!((games[profiles[0].id]||{}).xp);
     if(replace){nl=L;nr=R;np=PR.length?PR:[{id:profiles[0].id,name:profiles[0].name,photo:''}];nh=H.map(h=>({...h,profileId:h.profileId||np[0].id}));ng={};for(const k in G)ng[k||np[0].id]=G[k];nb=B;na=np.some(p=>p.id===d.aktiv)?d.aktiv:np[0].id}
     else{const a=mergeList(lib,L,SEED),b=mergeList(routines,R,ROUT0());nl=a.out;nr=b.out;
