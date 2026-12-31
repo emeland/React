@@ -120,6 +120,7 @@ textarea{min-height:64px;resize:vertical}input:focus,textarea:focus,select:focus
 #run.on{display:flex}
 #rbig{font-size:min(32vw,210px);font-weight:400;line-height:.9;font-family:'Anton',Impact,sans-serif;display:grid;place-items:center}
 #rbig svg{width:min(56vw,56vh);height:min(56vw,56vh)}
+#rbig svg.swing{position:absolute;inset:0;width:100%;height:100%;max-width:none;z-index:0;pointer-events:none}#rmsg,#rleft,#rset,#rcam,#rstop,#rpods{z-index:1}#rmsg{position:relative;text-shadow:0 1px 6px #000}
 #rmsg{font-size:22px;font-weight:600;margin-top:12px;padding:0 24px}
 #rleft{position:absolute;top:calc(16px + env(safe-area-inset-top));right:16px;border:2px solid #fff;border-radius:20px;padding:4px 16px;font-size:20px;font-weight:700}
 #rset{position:absolute;top:calc(16px + env(safe-area-inset-top));left:16px;font-size:16px;font-weight:600;opacity:.85}
@@ -129,9 +130,26 @@ textarea{min-height:64px;resize:vertical}input:focus,textarea:focus,select:focus
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 #guestview{position:fixed;inset:0;z-index:60;background:#0b0d10;display:none;align-items:center;justify-content:center;touch-action:none;user-select:none}
 #guestview.on{display:flex}
+#upd{position:fixed;left:12px;right:12px;bottom:84px;z-index:29;background:var(--grad);color:#fff;border-radius:16px;padding:12px 14px 12px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:var(--shadow);font-weight:700}
+#upd button{background:rgba(255,255,255,.22);color:#fff;border:none;border-radius:10px;padding:9px 16px;font-weight:800;min-height:40px}
 #gvmsg{color:#fff;font-size:22px;font-weight:700;text-align:center;padding:24px;text-shadow:0 1px 4px rgba(0,0,0,.5)}
-</style><script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
-<script>if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script></head><body>
+</style><script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script><script>
+if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
+  var hadSW=!!navigator.serviceWorker.controller,reloaded=false;
+  navigator.serviceWorker.addEventListener('controllerchange',function(){if(!hadSW){hadSW=true;return}if(reloaded)return;reloaded=true;location.reload();});
+  addEventListener('load',function(){
+    navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(reg){
+      function offer(w){if(!w)return;var b=document.getElementById('upd');
+        if(!b){b=document.createElement('div');b.id='upd';b.innerHTML='<span>Ny versjon tilgjengelig</span><button id="updbtn">Oppdater</button>';document.body.appendChild(b);}
+        document.getElementById('updbtn').onclick=function(){this.textContent='Oppdaterer \u2026';w.postMessage({type:'SKIP_WAITING'});};}
+      if(reg.waiting&&navigator.serviceWorker.controller)offer(reg.waiting);
+      reg.addEventListener('updatefound',function(){var nw=reg.installing;if(!nw)return;
+        nw.addEventListener('statechange',function(){if(nw.state==='installed'&&navigator.serviceWorker.controller)offer(nw);});});
+      document.addEventListener('visibilitychange',function(){if(!document.hidden)reg.update().catch(function(){});});
+    }).catch(function(){});
+  });
+}
+</script></head><body>
 
 <div class="appbar wrap" style="max-width:none"><span class="logomark" aria-hidden="true"><svg viewBox="0 0 100 100"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8a5a"/><stop offset="1" stop-color="#f2552c"/></linearGradient></defs><rect width="100" height="100" rx="26" fill="url(#lg)"/><g fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="5" stroke-linecap="round"><path d="M24 50a26 26 0 0 1 10-21"/><path d="M76 50a26 26 0 0 1-10 21"/></g><path d="M57 16 31 55h16l-5 29 28-41H52z" fill="#fff"/></svg></span><h1>React</h1><span class="status" id="status">0 poder</span><button class="iconbtn" id="menubtn" aria-label="Meny"><svg class="icon" viewBox="0 0 24 24"><path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z"/></svg></button><button id="pfbtn" aria-label="Profil" style="width:36px;height:36px;border-radius:18px;background:var(--sc-high);border:none;overflow:hidden;display:grid;place-items:center;font-weight:700;font-size:16px;cursor:pointer;flex:none;padding:0"></button></div>
 
@@ -190,11 +208,22 @@ textarea{min-height:64px;resize:vertical}input:focus,textarea:focus,select:focus
     <div class="field"><label>Signalet varer</label><div class="segmented" id="e-mode"><button data-mode="untilTap">Til jeg trykker</button><button data-mode="timed">En viss tid</button></div><p class="hint" id="modehint"></p></div>
     <div class="two">
       <div id="showWrap" class="field"><label>Lengde (sek)</label><span class="num"><button data-st="show,-0.5">−</button><input id="e-show" inputmode="decimal"><button data-st="show,0.5">+</button></span></div>
-      <div class="field"><label>Forsinkelse / pause (sek)</label><span class="num"><button data-st="gap,-0.5">−</button><input id="e-gap" inputmode="decimal"><button data-st="gap,0.5">+</button></span></div>
+      <div class="field" id="gapWrap"><label>Forsinkelse / pause (sek)</label><span class="num"><button data-st="gap,-0.5">−</button><input id="e-gap" inputmode="decimal"><button data-st="gap,0.5">+</button></span></div>
     </div>
     <div class="field"><div class="segmented" id="e-rnd"><button data-rnd="false">Fast pause</button><button data-rnd="true">Tilfeldig pause</button></div></div>
     <div id="gapMaxWrap" class="field" hidden><label>Lengste pause (sek)</label><span class="num"><button data-st="gapMax,-0.5">−</button><input id="e-gapMax" inputmode="decimal"><button data-st="gapMax,0.5">+</button></span></div>
     <div class="field"><label>Adaptiv vanskelighet</label><div class="segmented" id="e-adapt"><button data-adapt="false">Av</button><button data-adapt="true">På</button></div><p class="hint">Pausen krymper når du reagerer raskt, og øker når du bommer. (Krever poder.)</p></div>
+    <div class="field"><label>Split-step (serve-cue)</label><div class="segmented" id="e-serve"><button data-serve="false">Av</button><button data-serve="true">På</button></div><p class="hint">Før hvert signal: padelracketen svinger og treffer ballen, med slaglyden i samme øyeblikk → pause → signalet. Tren split-step: land hoppet rett før slaglyden, og reager på signalet.</p></div>
+    <div id="serveWrap" hidden>
+      <div class="two">
+        <div class="field"><label>Sving før slag (sek)</label><span class="num"><button data-st="servePause1,-0.25">−</button><input id="e-servePause1" inputmode="decimal"><button data-st="servePause1,0.25">+</button></span></div>
+        <div class="field"><label>Pause etter slag (sek)</label><span class="num"><button data-st="servePause2,-0.25">−</button><input id="e-servePause2" inputmode="decimal"><button data-st="servePause2,0.25">+</button></span></div>
+      </div>
+      <div class="field"><label>Tid mellom hvert slag (sek)</label><span class="num"><button data-st="serveInterval,-0.5">−</button><input id="e-serveInterval" inputmode="decimal"><button data-st="serveInterval,0.5">+</button></span><p class="hint">Fast rytme mellom slagene (metronom). 0 = av, da brukes vanlig pause mellom signalene.</p><p class="hint" id="beathint" style="color:var(--error)" hidden></p></div>
+      <div class="field"><label>Svingtempo</label><div class="segmented" id="e-servevar"><button data-servevar="false">Fast</button><button data-servevar="true">Varierer</button></div><p class="hint">Varierer: noen svinger er raske og noen trege, så du må lese racketen.</p></div>
+      <div class="field"><label>Finter</label><div class="segmented" id="e-servefeint"><button data-servefeint="false">Av</button><button data-servefeint="true">På</button></div><p class="hint">Omtrent hver fjerde sving stopper før ballen. Da kommer verken lyd eller signal – ikke la deg lure.</p></div>
+      <div class="field"><label>Mål timing med kamera</label><div class="segmented" id="e-servetiming"><button data-servetiming="false">Av</button><button data-servetiming="true">På</button></div><p class="hint">Kameraet måler når split-steppet ditt lander i forhold til slaglyden. Resultatet viser «X ms før/etter kontakt». Krever kameratilgang.</p></div>
+    </div>
 
     <h2 class="sec">Varighet</h2>
     <div class="field"><div class="segmented" id="e-dur"><button data-dur="rounds">Antall signaler</button><button data-dur="time">Tid</button></div></div>
@@ -227,9 +256,14 @@ textarea{min-height:64px;resize:vertical}input:focus,textarea:focus,select:focus
   <h3>Kamera</h3>
   <div class="segmented" id="camface"><button data-face="user">Front</button><button data-face="environment">Bak</button></div>
   <p class="hint">Brukes til bevegelsesmåling og videoopptak.</p>
+  <button id="cal-btn" class="outlined" style="width:100%;justify-content:center;min-height:46px">Kalibrer split-step-timing</button>
+  <p class="hint" id="cal-status"></p>
   <h3>Opptak</h3>
   <div class="segmented" id="rec"><button data-rec="false">Av</button><button data-rec="true">Ta opp video</button></div>
   <p class="hint">Tar opp video med kameraet mens økten kjører, og lagrer den i historikken for sammenligning. Lav oppløsning for å spare plass.</p>
+  <h3>Slaglyd (serve)</h3>
+  <div style="display:flex;gap:8px"><button id="hit-rec" class="filled" style="flex:1;justify-content:center;min-height:46px">● Ta opp lyd</button><button id="hit-play" class="outlined" style="flex:none;min-height:46px">▶</button><button id="hit-clear" class="text" style="flex:none;min-height:46px">Standard</button></div>
+  <p class="hint" id="hit-status">Ta opp din egen slaglyd med mikrofonen (maks 3 sek). Brukes i split-step-øvelser. Uten egen lyd: hit.mp3 hvis den finnes, ellers en syntetisk smack.</p>
   <h3>Tema</h3>
   <div class="segmented" id="theme"><button data-theme="system">System</button><button data-theme="light">Lys</button><button data-theme="dark">Mørk</button></div>
   <h3>Poder</h3>
@@ -358,11 +392,11 @@ async function blinkAll(){for(const p of connected())await setColor(p,p.color);a
 
 /* ---------- library ---------- */
 const NOGRP='Uten gruppe';
-const DEF={name:'',note:'',cats:[],stars:0,photo:'',podsNeeded:0,cues:['c0','c1','c2'],mean:{},output:'pods',lit:true,podColor:'fast',anchor:false,startOnHit:false,adaptive:false,camera:false,twist:'none',stop:'',mode:'untilTap',show:1.5,gap:3,rnd:false,gapMax:5,durType:'rounds',rounds:20,mins:1,sets:1,rest:30,lead:5,sound:'av'};
+const DEF={name:'',note:'',cats:[],stars:0,photo:'',podsNeeded:0,cues:['c0','c1','c2'],mean:{},output:'pods',lit:true,podColor:'fast',anchor:false,startOnHit:false,adaptive:false,camera:false,serveCue:false,serveTiming:false,servePause1:0.6,servePause2:0.6,serveInterval:0,serveVar:false,serveFeint:false,twist:'none',stop:'',mode:'untilTap',show:1.5,gap:3,rnd:false,gapMax:5,durType:'rounds',rounds:20,mins:1,sets:1,rest:30,lead:5,sound:'av'};
 const normEx=x=>{const e={...DEF,...x};if(!Array.isArray(e.cats))e.cats=e.cat?[e.cat]:[];delete e.cat;return e};
 const catsOf=e=>(e.cats&&e.cats.length)?e.cats:[];
-const SEEDCAT={s1:'BlazePod',s2:'BlazePod',s3:'BlazePod',s4:'BlazePod',s5:'Skjerm',s6:'Skjerm',s7:'Skjerm',s8:'Kombo',p1:'Padel',p2:'Padel',p3:'Padel',p4:'Padel'};
-const SEEDPODS={s1:4,s2:1,s3:4,s4:1,s8:2,p1:4,p2:3,p3:2,p4:1};
+const SEEDCAT={s1:'BlazePod',s2:'BlazePod',s3:'BlazePod',s4:'BlazePod',s5:'Skjerm',s6:'Skjerm',s7:'Skjerm',s8:'Kombo',p1:'Padel',p2:'Padel',p3:'Padel',p4:'Padel',ss1:'Split-step',ss2:'Split-step',ss3:'Split-step',ss4:'Split-step',ss5:'Split-step',ss6:'Split-step'};
+const SEEDPODS={s1:4,s2:1,s3:4,s4:1,s8:2,p1:4,p2:3,p3:2,p4:1,ss1:0,ss2:0,ss3:4,ss4:0,ss5:0,ss6:0};
 const SEED=[
  {id:'s1',name:'Tank tap-agility',note:'Fire poder foran deg. Trykk den som lyser, ny etter 1 sekund. 10 treff.',output:'pods',mode:'untilTap',gap:1,durType:'rounds',rounds:10},
  {id:'s2',name:'Squash-reaksjon',note:'Én pod. Lyser i opptil 5 sekunder – trykk før den slukker. 45 sekunder.',output:'pods',mode:'timed',show:5,gap:0.3,durType:'time',mins:0.75},
@@ -376,9 +410,24 @@ const SEED=[
  {id:'p2',name:'3-kjegler reaktiv',note:'Tre kjegler: venstre, høyre og senter foran. Reager på kjeglen som lyser og trykk den.',output:'pods',mode:'untilTap',gap:1,rnd:true,gapMax:2.5,durType:'rounds',rounds:12},
  {id:'p3',name:'Fargekjegle-sprint',note:'Som når en trener roper en farge: skjermen viser fargen og kjeglen lyser. Sprint dit og trykk.',output:'both',lit:true,mode:'untilTap',gap:2,rnd:true,gapMax:3.5,durType:'time',mins:1},
  {id:'p4',name:'Split-step reaksjon',note:'Stå i split-step. Reager så fort en kjegle lyser, trykk og tilbake. Tilfeldig pause så du ikke kan time den.',output:'pods',mode:'timed',show:1.2,gap:1,rnd:true,gapMax:2.5,durType:'time',mins:1},
+ {id:'ss1',name:'Split-step → farge',note:'Serve-cue: racketen svinger, så kommer slaglyden. Land split-steppet rett før lyden, og reager på fargen som vises (vises 1,2 s). Løp til kjeglen med den fargen.',cues:['c0','c1','c2','c3'],output:'screen',serveCue:true,servePause1:0.5,servePause2:0.5,serveInterval:0,mode:'timed',show:1.2,gap:1,rnd:true,gapMax:2.5,durType:'rounds',rounds:16},
+ {id:'ss2',name:'Split-step → retning',note:'Serve-cue med slaglyd. Land split-steppet på slaget, og beveg deg i retningen pilen viser (vises 1,2 s). Tilfeldig pause så du ikke kan jukse timingen.',cues:['a4','a5','a6','a7'],output:'screen',serveCue:true,servePause1:0.5,servePause2:0.4,serveInterval:0,mode:'timed',show:1.2,gap:1,rnd:true,gapMax:2.5,durType:'rounds',rounds:16},
+ {id:'ss3',name:'Split-step poder',note:'Fire kjegler. Racket svinger og slår – split-step på lyden, så sprint til kjeglen som lyser og trykk. Tilfeldig pause før hvert slag.',output:'pods',serveCue:true,servePause1:0.5,servePause2:0.4,serveInterval:0,mode:'untilTap',gap:1,rnd:true,gapMax:3,durType:'rounds',rounds:14},
+ {id:'ss4',name:'Split-step metronom',note:'Fast slagrytme: et padelslag hvert 4. sekund. Land split-steppet rett før hvert slag, og reager på fargen (vises 1,2 s). God for å groove timingen.',cues:['c0','c1','c2','c3'],output:'screen',serveCue:true,servePause1:0.6,servePause2:0.5,serveInterval:4,mode:'timed',show:1.2,durType:'rounds',rounds:12},
+ {id:'ss5',name:'Split-step + timing (kamera)',note:'Kameraet måler hvor presist split-steppet ditt lander i forhold til slaglyden. Slå på kameratilgang. Sikt på «før kontakt».',cues:['c0','c1','c2','c3'],output:'screen',serveCue:true,serveTiming:true,servePause1:0.7,servePause2:0.6,serveInterval:0,mode:'timed',show:1.2,gap:1.5,rnd:true,gapMax:3,durType:'rounds',rounds:12},
+ {id:'ss6',name:'Les racketen (finter)',note:'Svingene har ulikt tempo, og noen stopper før ballen. Split-step bare når racketen faktisk treffer, og reager på pilen.',cues:['a4','a5','a6','a7'],output:'screen',serveCue:true,serveVar:true,serveFeint:true,servePause1:0.8,servePause2:0.3,serveInterval:0,mode:'timed',show:1.2,gap:1,rnd:true,gapMax:2.5,durType:'rounds',rounds:14},
 ].map(x=>normEx({...x,cats:x.cats||(SEEDCAT[x.id]?[SEEDCAT[x.id]]:[]),podsNeeded:x.podsNeeded!=null?x.podsNeeded:(SEEDPODS[x.id]||(x.output!=='screen'?1:0))}));
 const LS='podtrener.lib.v3';
-function loadLib(){try{const v=JSON.parse(localStorage.getItem(LS));if(Array.isArray(v))return v.map(normEx)}catch{}return SEED.map(x=>({...x}))}
+// de fire første split-step-øvelsene slik de først ble levert; uendrede kopier byttes til ny versjon, egne endringer røres ikke
+const SS1={ss1:['Split-step → farge',.5,.5,1,2.5,16],ss2:['Split-step → retning',.5,.4,1,2.5,16],ss4:['Split-step + timing (kamera)',.7,.6,1.5,3,12]};
+function loadLib(){try{const v=JSON.parse(localStorage.getItem(LS));if(Array.isArray(v)){let out=v.map(normEx);const K=LS+'.seeded';let known=[];try{known=JSON.parse(localStorage.getItem(K))||[]}catch{}
+  const kn=new Set([...known,...out.map(e=>e.id)]);
+  if(!kn.has('mig2')){kn.add('mig2');out=out.map(e=>{const o=SS1[e.id];if(!o||e.mode!=='untilTap'||[e.name,e.servePause1,e.servePause2,e.gap,e.gapMax,e.rounds].some((x,i)=>x!==o[i]))return e;const n=SEED.find(s=>s.id===e.id);return {...n,cats:e.cats,stars:e.stars,photo:e.photo}});
+    const old=out.find(e=>e.id==='ss4');if(old&&old.serveTiming&&!kn.has('ss4m')){out.push({...SEED.find(s=>s.id==='ss4'),id:'ss4m'});kn.add('ss4m')}}
+  SEED.filter(s=>/^ss\d/.test(s.id)&&!kn.has(s.id)).forEach(s=>{out.push({...s});kn.add(s.id)});
+  try{localStorage.setItem(K,JSON.stringify([...kn]));localStorage.setItem(LS,JSON.stringify(out))}catch{}
+  return out}}catch{}
+  try{localStorage.setItem(LS+'.seeded',JSON.stringify(['mig2',...SEED.map(s=>s.id)]))}catch{}return SEED.map(x=>({...x}))}
 let lib=loadLib();const saveLib=()=>{try{localStorage.setItem(LS,JSON.stringify(lib))}catch{}};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const OUT={screen:'Skjerm',pods:'Poder',both:'Skjerm + poder'};
@@ -507,7 +556,7 @@ let ed=null;
 function openEd(e){ed=JSON.parse(JSON.stringify({...DEF,...e}));$('edtitle').textContent=e.id?'Endre øvelse':'Ny øvelse';
   $('e-name').value=ed.name;$('e-note').value=ed.note;
   renderCatChips();renderEdStars();renderEdPhoto();
-  ['show','gap','gapMax','rounds','mins','sets','rest','lead','podsNeeded'].forEach(k=>$('e-'+k).value=['rounds','sets','rest','lead','podsNeeded'].includes(k)?ed[k]:nf(ed[k]));
+  ['show','gap','gapMax','rounds','mins','sets','rest','lead','podsNeeded','servePause1','servePause2','serveInterval'].forEach(k=>$('e-'+k).value=['rounds','sets','rest','lead','podsNeeded'].includes(k)?ed[k]:nf(ed[k]));
   renderCues();syncEd();show('editview');scrollTo(0,0);}
 function renderEdStars(){let s='';for(let i=1;i<=5;i++)s+=`<button class="star" data-edstar="${i}">${i<=ed.stars?'★':'☆'}</button>`;$('e-stars').innerHTML=s}
 function renderEdPhoto(){const t=$('e-photo-thumb');t.innerHTML='';$('e-photo-rm').hidden=!ed.photo;if(ed.photo)mediaUrl(ed.photo).then(u=>{if(u)t.innerHTML='<img src="'+u+'" style="width:100%;height:100%;object-fit:cover">'})}
@@ -520,7 +569,8 @@ function renderCues(){
   const cols=ed.cues.filter(t=>tcat(t)==='c');
   $('meanBox').innerHTML=cols.length?'<div class="catlabel">Betydning (valgfritt, leses opp)</div>'+cols.map(t=>`<div class="mean"><label>${COLORS[tidx(t)][0]}</label><input data-mean="${t}" maxlength="24" value="${esc(ed.mean[t]||'')}" placeholder="f.eks. víbora"></div>`).join(''):'';
   $('e-stop').innerHTML='<option value="">Ingen</option>'+ed.cues.map(t=>`<option value="${t}" ${ed.stop===t?'selected':''}>${esc(tokName(t))}</option>`).join('');}
-function seg(id,key){document.querySelectorAll('#'+id+' button').forEach(b=>{const v=b.dataset.output??b.dataset.lit??b.dataset.pc??b.dataset.anchor??b.dataset.soh??b.dataset.adapt??b.dataset.cam??b.dataset.twist??b.dataset.mode??b.dataset.rnd??b.dataset.dur??b.dataset.sound;b.setAttribute('aria-pressed',String(ed[key])===v)})}
+function seg(id,key){document.querySelectorAll('#'+id+' button').forEach(b=>{const v=b.dataset.output??b.dataset.lit??b.dataset.pc??b.dataset.anchor??b.dataset.soh??b.dataset.adapt??b.dataset.cam??b.dataset.serve??b.dataset.servetiming??b.dataset.servevar??b.dataset.servefeint??b.dataset.twist??b.dataset.mode??b.dataset.rnd??b.dataset.dur??b.dataset.sound;b.setAttribute('aria-pressed',String(ed[key])===v)})}
+function beatHint(){const need=ed.servePause1*(ed.serveVar?1.4:1)+ed.servePause2+(ed.mode==='timed'?ed.show:0),h=$('beathint');h.hidden=!(ed.serveCue&&ed.serveInterval>0&&need>ed.serveInterval);h.textContent='Sving, pause og signal tar '+nf(need)+' sek. Da hopper appen over annethvert slag. Øk tiden mellom slagene eller kort ned signalet.'}
 function syncEd(){
   const usesPods=ed.output!=='screen',hasColor=ed.cues.some(t=>tcat(t)==='c');
   $('litWrap').hidden=!usesPods;if(ed.output==='pods')ed.lit=true;
@@ -531,8 +581,8 @@ function syncEd(){
   $('pchint').textContent=ed.podColor==='tilfeldig'?'Appen sender en tilfeldig farge (fra de valgte fargene) til kjeglen som lyser.':'Hver kjegle beholder fargen du satte i Poder-fanen.';
   $('twistWrap').hidden=ed.output==='pods'||!hasColor;if((ed.output==='pods'||!hasColor)&&ed.twist!=='none')ed.twist='none';
   $('stopWrap').hidden=usesPods||!ed.cues.length;$('camWrap').hidden=ed.output!=='screen';if(ed.output!=='screen')ed.camera=false;seg('e-cam','camera');
-  $('showWrap').hidden=ed.mode!=='timed';$('gapMaxWrap').hidden=!ed.rnd;$('roundsWrap').hidden=ed.durType!=='rounds';$('minsWrap').hidden=ed.durType!=='time';$('restWrap').hidden=ed.sets<2;
-  seg('e-output','output');seg('e-lit','lit');seg('e-twist','twist');seg('e-mode','mode');seg('e-rnd','rnd');seg('e-dur','durType');seg('e-sound','sound');seg('e-adapt','adaptive');
+  $('showWrap').hidden=ed.mode!=='timed';$('gapMaxWrap').hidden=!ed.rnd||(ed.serveCue&&ed.serveInterval>0);$('gapWrap').hidden=ed.serveCue&&ed.serveInterval>0;$('roundsWrap').hidden=ed.durType!=='rounds';$('minsWrap').hidden=ed.durType!=='time';$('restWrap').hidden=ed.sets<2;
+  seg('e-output','output');seg('e-lit','lit');seg('e-twist','twist');seg('e-mode','mode');seg('e-rnd','rnd');seg('e-dur','durType');seg('e-sound','sound');seg('e-adapt','adaptive');seg('e-serve','serveCue');seg('e-servetiming','serveTiming');seg('e-servevar','serveVar');seg('e-servefeint','serveFeint');beatHint();$('serveWrap').hidden=!ed.serveCue;
   $('outhint').textContent=ed.output==='pods'?'En tilfeldig kjegle lyser i sin farge. Løp dit og trykk. (Pod-fargene settes i Poder-fanen.)':ed.output==='both'?'Skjermen viser fargen, og kjeglen med samme farge lyser.':'Signalet vises bare på mobilskjermen. Du kan blande farger, piler, tall og former.';
   $('twisthint').textContent=ed.twist==='word'?'Skjermen viser navnet på én farge skrevet i en annen farge. Følg fargen.':'Ett signal om gangen.';
   $('modehint').textContent=ed.mode==='timed'?'Fast tid. Rekker du ikke å trykke, blir det bom.':'Varer til du trykker. Tiden måles.';
@@ -569,6 +619,52 @@ function camStop(){try{camStream&&camStream.getTracks().forEach(t=>t.stop())}cat
 let stillTimer=null,stillN=0,stillQuiet=0;
 function stillStart(){stillN=0;stillQuiet=0;camPrev=null;if(stillTimer)clearInterval(stillTimer);stillTimer=setInterval(()=>{if(!camCtx)return;const m=camMotion();stillN++;if(m<0.02)stillQuiet++},160)}
 function stillStop(){if(stillTimer){clearInterval(stillTimer);stillTimer=null}return stillN>3?Math.round(stillQuiet/stillN*100):null}
+function stillResume(){if(stillTimer||!camCtx)return;stillTimer=setInterval(()=>{if(!camCtx)return;const m=camMotion();stillN++;if(m<0.02)stillQuiet++},160)}
+// samler bevegelse per kamerabilde
+function motionLog(){const a=[];let on=true;camPrev=null;const v=camVideo;
+  const one=()=>{if(!on||!camCtx)return;const had=!!camPrev,m=camMotion();if(had)a.push({t:performance.now(),m})};
+  if(v&&v.requestVideoFrameCallback){const f=()=>{if(!on)return;one();v.requestVideoFrameCallback(f)};v.requestVideoFrameCallback(f)}
+  else{const iv=setInterval(()=>{if(!on)return clearInterval(iv);one()},40)}
+  return {a,stop(){on=false}}}
+// landing = siste tydelige bevegelsestopp i et vindu rundt slaget; null hvis ingen tydelig bevegelse
+function landing(a,at,before,after){const w=a.filter(x=>x.t>=at-before&&x.t<=at+after);if(w.length<4)return null;const s=w.map(x=>x.m).sort((p,q)=>p-q),med=s[s.length>>1],pk=w.reduce((p,q)=>q.m>p.m?q:p);
+  if(pk.m<.015||pk.m<med*1.6)return null;
+  // avsatsen gir også en topp, så vi bruker den siste tydelige toppen
+  for(let i=w.length-1;i>=0;i--)if(w[i].m>=pk.m*.6&&(i===0||w[i].m>=w[i-1].m)&&(i===w.length-1||w[i].m>=w[i+1].m))return w[i].t-at;return pk.t-at}
+const CO='podtrener.camoffset.v1';let camOffset={};try{camOffset=JSON.parse(localStorage.getItem(CO))||{}}catch{}
+const pickSwing=e=>{const b=Math.max(0,e.servePause1!=null?e.servePause1:.6)*1000;return e.serveVar?b*(.7+Math.random()*.7):b};
+// ett slag: racketen treffer ballen nøyaktig på «target», og lyden legges på samme øyeblikk
+async function serveCueSeq(e,timeOk,p1,target,feint){
+  const p2=feint?450:Math.max(0,e.servePause2!=null?e.servePause2:.6)*1000;
+  if(target-p1>performance.now()){rpods(-1);paint('#0b0d10');await rsleep(target-p1-performance.now());if(stopped)return null}
+  rpods(-1);paint('#0b0d10',racketSvg(),'');
+  let ml=null;if(timeOk){if(stillTimer){clearInterval(stillTimer);stillTimer=null}ml=motionLog()}
+  let fired=false;
+  await new Promise(res=>{const f=()=>{const left=target-performance.now();if(stopped)return res();
+    if(!fired&&!feint&&left<=outLat()*1000+40){fired=true;padelHit(left/1000-outLat())}
+    drawSwing(p1>0?-left/p1:0,-left,feint);
+    if(-left>=p2)return res();requestAnimationFrame(f)};f()});
+  if(ml){ml.stop();stillResume()}
+  if(stopped)return null;if(feint||!ml)return {hitAt:target};
+  const d=landing(ml.a,target,600,Math.min(300,p2));const off=camOffset[camFacing];
+  return d==null?{hitAt:target,detected:false}:{hitAt:target,detected:true,delta:Math.round(d-(off||0))}}
+// kalibrering: brukeren lander på 10 jevne pip; medianavviket er kameraets forsinkelse
+async function calibrateCam(){stopped=false;$('run').classList.add('on');lockScreen();$('rleft').textContent='';$('rset').textContent='';rpods(-1);
+  const done=(t)=>{camStop();unlockScreen();$('run').classList.remove('on');openMenu();$('cal-status').textContent=t};
+  if(!await camStart()||stopped)return done('Fikk ikke tilgang til kameraet.');
+  paint('#0b0d10','','Still deg så hele kroppen er i bildet. Hopp lett, og land på hvert pip.');await rsleep(4000);if(stopped)return done(calText());
+  const ml=motionLog(),beats=[],N=10,first=performance.now()+800;let k=0;AC();
+  await new Promise(res=>{const f=()=>{const now=performance.now();if(stopped)return res();
+    if(k<N){const at=first+k*1000,left=at-now;if(left<=outLat()*1000+40){calBeep(left/1000-outLat());beats.push(at);paint('#0b0d10','<span>'+(k+1)+'</span>','Land på pipet');k++}}
+    else if(now>first+(N-1)*1000+500)return res();requestAnimationFrame(f)};f()});
+  ml.stop();if(stopped)return done(calText());
+  const d=beats.slice(2).map(b=>landing(ml.a,b,450,450)).filter(x=>x!=null).sort((a,b)=>a-b);
+  if(d.length<5)return done('Så for få hopp ('+d.length+' av 8). Stå så hele kroppen vises, i godt lys, og prøv igjen.');
+  const m=d[d.length>>1],spread=d.map(x=>Math.abs(x-m)).sort((a,b)=>a-b)[d.length>>1];
+  if(spread>110)return done('Hoppene var for ujevne til å kalibrere. Prøv igjen, og land på hvert pip.');
+  camOffset[camFacing]=Math.round(m);try{localStorage.setItem(CO,JSON.stringify(camOffset))}catch{};done(calText())}
+function calBeep(d){if(!AC())return;const t=ac.currentTime+Math.max(0,d||0),o=ac.createOscillator(),g=ac.createGain();o.frequency.value=1000;g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.001,t+.09);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.1)}
+const calText=()=>{const o=camOffset[camFacing],n=camFacing==='user'?'Frontkamera':'Bakkamera';return o==null?n+': ikke kalibrert.':n+': kalibrert ('+(o>=0?'+':'−')+Math.abs(o)+' ms trekkes fra).'};
 function camMotion(){if(!camCtx||!camVideo||camVideo.readyState<2)return 0;try{camCtx.drawImage(camVideo,0,0,64,48);const d=camCtx.getImageData(0,0,64,48).data;let diff=0;if(camPrev){for(let i=0;i<d.length;i+=4)diff+=Math.abs(d[i]-camPrev[i]);diff/=64*48*255}camPrev=d;return diff}catch{return 0}}
 function waitMotion(timeoutMs,thresh){camPrev=null;camMotion();const t0=performance.now();let armed=false;
   return new Promise(res=>{const f=()=>{if(stopped)return res({shown:true});const el=performance.now()-t0;const m=camMotion();
@@ -589,6 +685,48 @@ function waitScreenTap(to){const t0=performance.now();return new Promise(res=>{s
 $('run').addEventListener('pointerdown',e=>{if(screenResolve&&!e.target.closest('#rstop'))screenResolve()});
 function rpods(a){$('rpods').innerHTML=connected().map((p,i)=>`<span class="d" style="background:${i===a?COLORS[p.color][4]:'#223'}"></span>`).join('')}
 function paint(bg,html,msg,fg){$('run').style.background=bg||'#0b0d10';$('run').style.color=fg||'#fff';$('rbig').innerHTML=html||'';$('rmsg').textContent=msg||''}
+function racketSvg(){const h=[];for(let r=0;r<7;r++)for(let c=0;c<6;c++){const x=50+(c-2.5)*10.5+(r%2?2.6:-2.6),y=40+r*10.5;if(((x-50)/34)**2+((y-71)/42)**2<1)h.push(`<circle cx="${x}" cy="${y}" r="2.5"/>`)}
+  return `<svg class="swing" viewBox="0 0 100 200" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+<g class="rkt" transform="rotate(6 50 215)"><path d="M28 112 L44 142 H56 L72 112 Z" fill="#f2552c"/><path d="M38 118 L50 137 L62 118 Z" fill="#0b0d10"/>
+<ellipse cx="50" cy="71" rx="45" ry="54" fill="#f2552c"/><ellipse cx="50" cy="71" rx="41" ry="50" fill="none" stroke="#fff" stroke-width="1.6" opacity=".75"/><g fill="#0b0d10">${h.join('')}</g>
+<rect x="43" y="138" width="14" height="60" rx="5" fill="#23262b"/><path d="M43 150l14 6M43 161l14 6M43 172l14 6M43 183l14 6" stroke="#555b63" stroke-width="1.6"/></g>
+<circle class="flash" cx="50" cy="71" r="20" fill="none" stroke="#fff" stroke-width="4" opacity="0"/>
+<g class="bll" opacity="0"><circle r="13" fill="#d8f23a"/><path d="M-11.5 -6 Q0 1 -5 12 M11.5 6 Q0 -1 5 -12" fill="none" stroke="#fff" stroke-width="1.6"/></g></svg>`}
+// tegner svingen: q = -1..0 før ballkontakt (0 = kontakt), after = ms etter kontakt. feint = svingen stoppes
+function drawSwing(q,after,feint){const el=$('rbig').querySelector('svg.swing');if(!el)return;
+  const R=el.querySelector('.rkt'),B=el.querySelector('.bll'),F=el.querySelector('.flash');const p=Math.max(0,Math.min(1,q+1));
+  let rot,bx,by,sc,op;
+  if(after>=0&&!feint){const a=Math.min(1,after/260);rot=-18*(1-(1-a)*(1-a));const b=Math.min(1,after/320);bx=50-26*b;by=71-95*b;sc=1-.75*b;op=b<1?1:0;
+    F.setAttribute('r',18+30*a);F.setAttribute('opacity',(1-a).toFixed(2))}
+  else{const back=.6;const ez=x=>x*x*(3-2*x);
+    if(p<back)rot=6+15*ez(p/back);else{const k=(p-back)/(1-back);rot=feint?21-8*Math.sin(Math.min(1,k)*Math.PI/2):21*(1-k*k)}
+    const d=feint?Math.min(p,.8):p;bx=50+18*(1-d);by=-14+85*d;sc=.22+.78*d*d;op=feint&&p>.8?Math.max(0,1-(p-.8)*6):1;F.setAttribute('opacity',0)}
+  R.setAttribute('transform',`rotate(${rot.toFixed(2)} 50 215)`);B.setAttribute('transform',`translate(${bx.toFixed(2)} ${by.toFixed(2)}) scale(${sc.toFixed(3)})`);B.setAttribute('opacity',op.toFixed(2))}
+// ekte slaglyd hvis hit.mp3/hit.wav ligger ved siden av appen; ellers syntetisk «pock»
+let hitBuf=null,hitTried=false;const HITKEY='hit-custom';
+// klipper bort alt før slaget, så lyden kommer i samme øyeblikk som ballkontakten
+function trimHit(buf){const sr=buf.sampleRate,n=buf.length,x=new Float32Array(n);for(let c=0;c<buf.numberOfChannels;c++){const d=buf.getChannelData(c);for(let i=0;i<n;i++)x[i]+=d[i]/buf.numberOfChannels}
+  let pk=0,pi=0;for(let i=0;i<n;i++){const a=Math.abs(x[i]);if(a>pk){pk=a;pi=i}}
+  if(pk<.01)return null;
+  let on=pi;for(let i=pi;i>=Math.max(0,pi-Math.floor(sr*.05));i--)if(Math.abs(x[i])>pk*.2)on=i;
+  const st=Math.max(0,on-Math.floor(sr*.002)),len=Math.min(n-st,Math.floor(sr*.6)),out=ac.createBuffer(1,len,sr),o=out.getChannelData(0),fade=Math.floor(sr*.08),g=.95/pk;
+  for(let i=0;i<len;i++)o[i]=x[st+i]*g*(i>len-fade?(len-i)/fade:1);return out}
+async function loadHit(){if(hitTried)return;hitTried=true;if(!AC())return;
+  try{const bl=await idb.get(HITKEY);if(bl){hitBuf=trimHit(await ac.decodeAudioData(await bl.arrayBuffer()));if(hitBuf)return}}catch(_){}
+  for(const u of ['hit.mp3','hit.wav','hit.m4a','hit.ogg']){try{const r=await fetch(u);if(!r.ok)continue;hitBuf=trimHit(await ac.decodeAudioData(await r.arrayBuffer()));if(hitBuf)return}catch(_){}}}
+const outLat=()=>ac?Math.min(.3,(ac.outputLatency||ac.baseLatency||0)):0;
+function padelHit(delay){duckMusic();if(!AC())return;const t=ac.currentTime+Math.max(0,delay||0);
+  if(hitBuf){const s=ac.createBufferSource();s.buffer=hitBuf;const g=ac.createGain();g.gain.value=1;s.connect(g);g.connect(ac.destination);s.start(t);return}
+  // syntetisk padel-SMACK: kort, hard bredbånds-transient + lav thump (kropp)
+  const dur=0.06,sr=ac.sampleRate,buf=ac.createBuffer(1,Math.max(1,Math.floor(sr*dur)),sr),d=buf.getChannelData(0);
+  for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3.6);
+  const src=ac.createBufferSource();src.buffer=buf;const hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=900;
+  const bp=ac.createBiquadFilter();bp.type='bandpass';bp.frequency.value=3200;bp.Q.value=0.6;
+  const ng=ac.createGain();ng.gain.setValueAtTime(1.4,t);ng.gain.exponentialRampToValueAtTime(0.001,t+dur);
+  src.connect(hp);hp.connect(bp);bp.connect(ng);ng.connect(ac.destination);src.start(t);src.stop(t+dur);
+  // lav «thump» for vekt
+  const o=ac.createOscillator(),og=ac.createGain();o.type='sine';o.frequency.setValueAtTime(190,t);o.frequency.exponentialRampToValueAtTime(90,t+0.05);
+  og.gain.setValueAtTime(0.7,t);og.gain.exponentialRampToValueAtTime(0.001,t+0.07);o.connect(og);og.connect(ac.destination);o.start(t);o.stop(t+0.09)}
 async function count(sec,label,snd,voice){for(let i=sec;i>0&&!stopped;i--){paint('#0b0d10','<span>'+i+'</span>',label);duckMusic();beep(true,i<=3?900:600);if(voice)say(String(i));await rsleep(1000)}}
 
 async function runDrill(e,stepLabel){
@@ -596,7 +734,11 @@ async function runDrill(e,stepLabel){
   if(output!=='screen'&&!P.length){output='screen';log('Ingen poder – kjører på skjerm','')}
   $('run').classList.add('on');lockScreen();
   const snd=e.sound==='pip',voice=e.sound==='stemme',usePods=output!=='screen',useScreen=output!=='pods';
-  const camOk=(output==='screen'&&e.camera)?await camStart():false;
+  const motionReact=output==='screen'&&e.camera;
+  const wantCam=motionReact||(e.serveCue&&e.serveTiming);
+  const camOk=wantCam?await camStart():false;
+  const timeOk=camOk&&e.serveCue&&e.serveTiming;
+  if(e.serveCue)await loadHit();
   if(recOn)await recStart();
   if(camOk)stillStart();
   const cues=e.cues.length?e.cues:['c0'];const res={reps:0,times:[],wrong:0,miss:0,byCue:{}};let curGap=e.gap;
@@ -607,15 +749,24 @@ async function runDrill(e,stepLabel){
     $('rset').textContent=(stepLabel?stepLabel+'  ':'')+(e.sets>1?'Sett '+s+'/'+e.sets:'');
     if(s>1)whistle(); // fløyte ved pause mellom sett
     if(s===1&&usePods&&e.startOnHit){paint('#0b0d10','','Trykk en pod for å starte');for(const p of sats)setColor(p,p.color);await waitAnyPod();for(const p of sats)off(p);if(stopped)break;await count(3,'Klar',snd,voice)}
-    else if(s===1&&camOk&&e.startOnHit){paint('#0b0d10','','Beveg deg for å starte');const moved=await waitMotion(600000,.06);if(stopped)break;if(moved)await count(3,'Klar',snd,voice)}
+    else if(s===1&&motionReact&&e.startOnHit){paint('#0b0d10','','Beveg deg for å starte');const moved=await waitMotion(600000,.06);if(stopped)break;if(moved)await count(3,'Klar',snd,voice)}
     else await count(s===1?e.lead:e.rest,s===1?'Gjør deg klar':'Hvile',snd,voice);
     if(!stopped)whistle(); // fløyte når økten/settet starter
-    const byTime=e.durType==='time',limit=e.mins*60000,t0=performance.now();let r=0;
+    const byTime=e.durType==='time',limit=e.mins*60000,t0=performance.now();let r=0,nextHit=0,lastFeint=false;
     while(!stopped&&(byTime?performance.now()-t0<limit:r<e.rounds)){
       let pod=null,ci,token;
       if(usePods){pod=sats[Math.floor(Math.random()*sats.length)];ci=e.podColor==='tilfeldig'?RPOOL[Math.floor(Math.random()*RPOOL.length)]:pod.color;token='c'+ci}
       else{token=cues[Math.floor(Math.random()*cues.length)];if(tcat(token)==='c')ci=tidx(token)}
       $('rleft').textContent=byTime?Math.max(0,Math.ceil((limit-(performance.now()-t0))/1000))+' s':(r+1)+'/'+e.rounds;
+      let step=null;
+      if(e.serveCue&&!stopped){ // split-step serve-cue: racket-animasjon → pause → slaglyd → pause → signal
+        const beat=e.serveInterval>0?e.serveInterval*1000:0;let feint;
+        do{feint=!!e.serveFeint&&!lastFeint&&Math.random()<.25;lastFeint=feint;const p1=pickSwing(e);let target=performance.now()+p1;
+          if(beat){if(!nextHit)nextHit=target;while(nextHit-p1<performance.now()-20)nextHit+=beat;target=nextHit;nextHit+=beat} // fast takt; et for langt signal hopper over et slag i stedet for å forskyve takten
+          step=await serveCueSeq(e,timeOk,p1,target,feint);if(stopped)break;
+          if(feint&&!beat){paint('#0b0d10');await rsleep(500)}
+        }while(feint&&!stopped);if(stopped)break;
+        if(step&&step.detected){(res.step=res.step||[]).push(step.delta)}}
       rpods(usePods?pod.idx:-1);
       const isStop=!usePods&&e.stop&&token===e.stop;let spoken=tokName(token);
       if(useScreen){const k=tcat(token),i=tidx(token);
@@ -632,7 +783,7 @@ async function runDrill(e,stepLabel){
       const untilTap=e.mode!=='timed';let r1;
       if(usePods){r1=await waitPodTap(pod.idx,untilTap?30000:e.show*1000);if(e.lit)await off(pod)}
       else{ // skjerm
-        if(camOk)r1=await waitMotion(Math.max(untilTap?6000:e.show*1000,2500),.055);
+        if(motionReact)r1=await waitMotion(Math.max(untilTap?6000:e.show*1000,2500),.055);
         else if(untilTap)r1=await waitScreenTap(30000);else{await rsleep(e.show*1000);r1={shown:true}}
         if(r1&&r1.timedOut)r1={shown:true}}
       if(isStop){ // stopp-signal: riktig å ikke trykke
@@ -644,7 +795,10 @@ async function runDrill(e,stepLabel){
       if(anchorPod&&!stopped){rpods(anchorPod.idx);paint('#0b0d10','','Tilbake til ⚓ hjem');await setColor(anchorPod,anchorPod.color);await waitPodTap(anchorPod.idx,30000);await off(anchorPod);if(stopped)break}
       if(e.adaptive){const cap=Math.max(e.gap,e.gapMax||0,e.gap*2,2);const last=r1&&r1.ms!=null?r1.ms:null;
         if(last!=null)curGap=last<700?Math.max(0.5,curGap-0.3):last>1200?Math.min(cap,curGap+0.3):curGap;else if(r1&&!r1.shown)curGap=Math.min(cap,curGap+0.4)}
-      const g=e.adaptive?curGap:(e.rnd?e.gap+Math.random()*Math.max(0,e.gapMax-e.gap):e.gap);rpods(-1);paint('#0b0d10');await rsleep(g*1000);r++;
+      rpods(-1);paint('#0b0d10');
+      if(e.serveCue&&e.serveInterval>0){} // takten styres av nextHit
+      else{const g=e.adaptive?curGap:(e.rnd?e.gap+Math.random()*Math.max(0,e.gapMax-e.gap):e.gap);await rsleep(g*1000);}
+      r++;
     }
   }
   for(const p of connected())off(p);if(!stopped)whistle();unlockScreen();
@@ -652,12 +806,14 @@ async function runDrill(e,stepLabel){
   let videoId=null;if(recOn){const bl=await recStop();if(bl&&bl.size){videoId=mid();await idb.put(videoId,bl)}}
   camStop();$('rset').textContent='';
   const avg=res.times.length?res.times.reduce((a,b)=>a+b,0)/res.times.length:0,best=res.times.length?Math.min(...res.times):0;
-  return {...res,avg,best,videoId,stillPct};}
+  const stepAvg=(res.step&&res.step.length)?Math.round(res.step.reduce((a,b)=>a+b,0)/res.step.length):null;
+  const stepN=res.step?res.step.length:0,stepGood=(res.step||[]).filter(d=>d<=30&&d>=-200).length;
+  return {...res,avg,best,videoId,stillPct,stepAvg,stepN,stepGood,stepCal:camOffset[camFacing]!=null,stepTried:timeOk};}
 
 function recordHist(e,res){const past=hist.filter(h=>((h.profileId||profiles[0].id)===activeId)&&((h.exId&&h.exId===e.id)||(!h.exId&&h.name===e.name)));
   const prevBest=Math.min(1e9,...past.filter(h=>h.best).map(h=>h.best));const rec=!!res.best&&res.best<prevBest;
   const pts=awardXp(res,rec);
-  hist.unshift({exId:e.id||'',name:e.name,at:Date.now(),reps:res.reps,avg:res.avg,best:res.best,miss:res.miss,wrong:res.wrong,timed:e.mode==='timed',output:e.output,pts,rec,profileId:activeId,video:res.videoId||'',still:res.stillPct!=null?res.stillPct:null});saveHist()}
+  hist.unshift({exId:e.id||'',name:e.name,at:Date.now(),reps:res.reps,avg:res.avg,best:res.best,miss:res.miss,wrong:res.wrong,timed:e.mode==='timed',output:e.output,pts,rec,profileId:activeId,video:res.videoId||'',still:res.stillPct!=null?res.stillPct:null,step:res.stepAvg!=null?res.stepAvg:null});saveHist()}
 function spark(vals,w=120,h=30){if(vals.length<2)return '';const mn=Math.min(...vals),mx=Math.max(...vals),r=mx-mn||1;
   const pts=vals.map((v,i)=>[6+i*(w-12)/(vals.length-1),h-4-(v-mn)/r*(h-8)]);
   return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="margin-top:6px"><polyline fill="none" stroke="var(--primary)" stroke-width="2" points="${pts.map(p=>p.join(',')).join(' ')}"/>${pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="2.5" fill="var(--primary)"/>`).join('')}</svg>`}
@@ -680,7 +836,7 @@ function showResult(e,res){
     <div class="b"><div class="n">${res.times.length?nf(res.avg/1000):'–'}</div><div class="l">s snitt</div></div>
     <div class="b"><div class="n">${res.times.length?nf(res.best/1000):'–'}</div><div class="l">s best</div></div></div>
     ${hist[0]&&hist[0].pts!=null?`<p class="small" style="color:var(--primary);font-weight:600">+${hist[0].pts} XP${hist[0].rec?' · ⭐ ny rekord!':''}</p>`:''}
-    ${res.miss||res.wrong?`<p class="small muted">${res.miss?res.miss+' bom. ':''}${res.wrong?res.wrong+' feil.':''}</p>`:''}${res.stillPct!=null?`<p class="small muted">Ro/stillhet: <b>${res.stillPct}%</b> av tiden i ro${res.stillPct>=80?' — stødig!':''}</p>`:''}${cmp}${weak}${baseLine}
+    ${res.miss||res.wrong?`<p class="small muted">${res.miss?res.miss+' bom. ':''}${res.wrong?res.wrong+' feil.':''}</p>`:''}${res.stillPct!=null?`<p class="small muted">Ro/stillhet: <b>${res.stillPct}%</b> av tiden i ro${res.stillPct>=80?' — stødig!':''}</p>`:''}${res.stepAvg!=null?`<p class="small muted">Split-step-timing: <b>${Math.abs(res.stepAvg)} ms ${res.stepAvg<=0?'før':'etter'} kontakt</b> i snitt. ${res.stepGood} av ${res.stepN} landet rett før slaget.${res.stepCal?'':' Ikke kalibrert ennå – se Meny → Kamera.'}</p>`:res.stepTried?'<p class="small muted">Split-step-timing: kameraet så ingen tydelig landing. Hele kroppen må være i bildet.</p>':''}${cmp}${weak}${baseLine}
     ${avgs.length>1?'<div class="small muted">Utvikling (snitt per økt)'+spark(avgs)+'</div>':''}
     ${res.videoId?'<button class="tonal" data-resvid="'+res.videoId+'" style="min-height:46px;margin-top:8px">▶ Se opptak</button>':''}
     <button class="outlined" id="setbase" style="min-height:44px;margin-top:8px;width:100%;justify-content:center">${bl?'Oppdater baseline':'Sett som baseline'}</button>
@@ -735,7 +891,7 @@ $('profilebox').addEventListener('click',e=>{const b=e.target.closest('button');
   else if(d.pfedit){const nn=prompt('Nytt navn:',activeProfile().name);if(nn&&nn.trim()){activeProfile().name=nn.trim();saveProfiles();renderProfile()}}
   else if(d.pfphoto){$('profile-photo').click()}});
 $('profile-photo').addEventListener('change',async e=>{const f=e.target.files[0];if(f){const bl=await shrinkImage(f,512,.7);const id=mid();if(await idb.put(id,bl)){const old=activeProfile().photo;activeProfile().photo=id;saveProfiles();if(old)idb.del(old);renderProfile()}}e.target.value=''});
-function syncToggles(){document.querySelectorAll('#rec button').forEach(x=>x.setAttribute('aria-pressed',String(recOn)===x.dataset.rec));document.querySelectorAll('#camface button').forEach(x=>x.setAttribute('aria-pressed',camFacing===x.dataset.face))}
+function syncToggles(){$('cal-status').textContent=calText();document.querySelectorAll('#rec button').forEach(x=>x.setAttribute('aria-pressed',String(recOn)===x.dataset.rec));document.querySelectorAll('#camface button').forEach(x=>x.setAttribute('aria-pressed',camFacing===x.dataset.face))}
 $('rec').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;recOn=b.dataset.rec==='true';if(recOn&&typeof MediaRecorder==='undefined'){recOn=false;log('Videoopptak støttes ikke her','err')}syncToggles()});
 $('camface').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;camFacing=b.dataset.face;syncToggles()});
 function playVideo(id){mediaUrl(id).then(u=>{if(!u){log('Fant ikke videoen','err');return}let o=$('vplayer');if(!o){o=document.createElement('div');o.id='vplayer';o.className='scrim';o.style.zIndex=50;o.innerHTML='<div class="sheet" style="max-width:640px"><video id="vp" controls playsinline style="width:100%;border-radius:12px;background:#000"></video><button class="outlined" id="vpc" style="width:100%;justify-content:center;margin-top:10px">Lukk</button></div>';document.body.appendChild(o);const close=()=>{o.hidden=true;try{$('vp').pause()}catch{}};o.addEventListener('click',ev=>{if(ev.target.id==='vplayer')close()});o.querySelector('#vpc').onclick=close}o.hidden=false;const v=o.querySelector('#vp');v.src=u;v.play().catch(()=>{})})}
@@ -776,7 +932,7 @@ $('routineview').addEventListener('click',ev=>{const b=ev.target.closest('button
   else if('rmode'in d){edR.restMode=d.rmode;syncR()}
   else if('rst'in d){const[k,s]=d.rst.split(',');edR.rest=clamp(edR.rest+ +s,0,300);$('r-rest').value=edR.rest}});
 $('r-save').onclick=()=>{edR.name=$('r-name').value.trim()||'Uten navn';if(edR.id)routines[routines.findIndex(x=>x.id===edR.id)]=edR;else{edR.id=uid();routines.push(edR)}saveRoutines();renderRoutines();go('ovelser')};
-$('editview').addEventListener('click',ev=>{const b=ev.target.closest('button[data-output],button[data-lit],button[data-pc],button[data-anchor],button[data-soh],button[data-twist],button[data-mode],button[data-rnd],button[data-dur],button[data-sound],button[data-cue],button[data-st],button[data-edstar],button[data-pickgrp],button[data-newgrp]');if(!b||!ed)return;const d=b.dataset;
+$('editview').addEventListener('click',ev=>{const b=ev.target.closest('button[data-output],button[data-lit],button[data-pc],button[data-anchor],button[data-soh],button[data-serve],button[data-servetiming],button[data-servevar],button[data-servefeint],button[data-twist],button[data-mode],button[data-rnd],button[data-dur],button[data-sound],button[data-cue],button[data-st],button[data-edstar],button[data-pickgrp],button[data-newgrp]');if(!b||!ed)return;const d=b.dataset;
   if('pickgrp'in d){ed.cats=ed.cats.includes(d.pickgrp)?ed.cats.filter(x=>x!==d.pickgrp):[...ed.cats,d.pickgrp];renderCatChips()}
   else if('newgrp'in d){const nn=prompt('Navn på ny gruppe:','');if(nn&&nn.trim()&&!ed.cats.includes(nn.trim()))ed.cats.push(nn.trim());renderCatChips()}
   else if('edstar'in d){ed.stars=ed.stars===+d.edstar?0:+d.edstar;renderEdStars()}
@@ -787,15 +943,20 @@ $('editview').addEventListener('click',ev=>{const b=ev.target.closest('button[da
   else if('soh'in d){ed.startOnHit=d.soh==='true';syncEd()}
   else if('adapt'in d){ed.adaptive=d.adapt==='true';syncEd()}
   else if('cam'in d){ed.camera=d.cam==='true';syncEd()}
+  else if('serve'in d){ed.serveCue=d.serve==='true';syncEd()}
+  else if('servevar'in d){ed.serveVar=d.servevar==='true';syncEd()}
+  else if('servefeint'in d){ed.serveFeint=d.servefeint==='true';syncEd()}
+  else if('servetiming'in d){ed.serveTiming=d.servetiming==='true';syncEd()}
   else if('twist'in d){ed.twist=d.twist;syncEd()}
   else if('mode'in d){ed.mode=d.mode;syncEd()}
   else if('rnd'in d){ed.rnd=d.rnd==='true';if(ed.rnd&&ed.gapMax<=ed.gap){ed.gapMax=+(ed.gap+2).toFixed(2);$('e-gapMax').value=nf(ed.gapMax)}syncEd()}
   else if('dur'in d){ed.durType=d.dur;syncEd()}
   else if('sound'in d){ed.sound=d.sound;syncEd()}
   else if('cue'in d){const t=d.cue;ed.cues=ed.cues.includes(t)?ed.cues.filter(c=>c!==t):[...ed.cues,t];if(!ed.cues.includes(ed.stop))ed.stop='';renderCues();syncEd()}
-  else if('st'in d){const[k,s]=d.st.split(',');const step=+s,int=['rounds','sets','rest','lead','podsNeeded'].includes(k);ed[k]=clamp(+(ed[k]+step).toFixed(2),k==='sets'?1:(int?((k==='rest'||k==='podsNeeded')?0:1):(k==='mins'?0.5:0.2)),int?999:120);$('e-'+k).value=int?ed[k]:nf(ed[k]);if(k==='sets')syncEd()}});
+  else if('st'in d){const[k,s]=d.st.split(',');const step=+s,int=['rounds','sets','rest','lead','podsNeeded'].includes(k);const zero=k==='servePause1'||k==='servePause2'||k==='serveInterval';const minV=k==='sets'?1:(int?((k==='rest'||k==='podsNeeded')?0:1):(zero?0:(k==='mins'?0.5:0.2)));ed[k]=clamp(+(ed[k]+step).toFixed(2),minV,int?999:120);$('e-'+k).value=int?ed[k]:nf(ed[k]);if(k==='sets'||zero||k==='show')syncEd()}});
 $('editview').addEventListener('input',ev=>{const d=ev.target.dataset;if(!ed)return;if(ev.target.id==='e-name')ed.name=ev.target.value;else if(ev.target.id==='e-note')ed.note=ev.target.value;else if(ev.target.id==='e-cat')ed.cat=ev.target.value;else if(d.mean!=null)ed.mean[d.mean]=ev.target.value});
 $('editview').addEventListener('change',ev=>{if(ed&&ev.target.id==='e-stop')ed.stop=ev.target.value});
+['servePause1','servePause2','serveInterval'].forEach(k=>$('e-'+k).addEventListener('change',e=>{if(!ed)return;const v=parseFloat(e.target.value.replace(',','.'));if(isFinite(v))ed[k]=clamp(v,0,120);e.target.value=nf(ed[k]);syncEd()}));
 ['show','gap','gapMax','rounds','mins','sets','rest','lead','podsNeeded'].forEach(k=>$('e-'+k).addEventListener('change',e=>{if(!ed)return;const v=parseFloat(e.target.value.replace(',','.'));const int=['rounds','sets','rest','lead','podsNeeded'].includes(k);if(isFinite(v))ed[k]=clamp(int?Math.round(v):v,k==='sets'?1:(int?((k==='rest'||k==='podsNeeded')?0:1):(k==='mins'?0.5:0.2)),int?999:120);e.target.value=int?ed[k]:nf(ed[k]);if(k==='sets')syncEd()}));
 $('export').onclick=()=>{try{const blob=new Blob([JSON.stringify({app:'podtrener',v:4,ovelser:lib,rutiner:routines,historikk:hist,spill:game,profiler:profiles,spillMap:games,baseline:baselines},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='podtrener-ovelser.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);log('Lagret '+lib.length+' øvelser, '+routines.length+' rutiner og historikk til fil','ok')}catch(e){log('Kunne ikke lagre fil: '+e.message,'err')}};
 $('import').onclick=()=>$('imp-file').click();
@@ -854,8 +1015,28 @@ $('joinbtn').onclick=()=>guestJoin($('joincode').value.trim());
 $('conn-close').onclick=()=>{$('connect').hidden=true};
 $('connect').addEventListener('click',e=>{if(e.target.id==='connect')$('connect').hidden=true});
 
+/* ---- Ta opp egen slaglyd ---- */
+let hitRecorder=null,hitChunks=[],hitRecTimer=null;
+async function hitStartRec(){
+  try{const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});hitChunks=[];
+    const mt=(window.MediaRecorder&&MediaRecorder.isTypeSupported('audio/webm'))?'audio/webm':'';
+    hitRecorder=new MediaRecorder(st,mt?{mimeType:mt}:undefined);
+    hitRecorder.ondataavailable=e=>{if(e.data&&e.data.size)hitChunks.push(e.data)};
+    hitRecorder.onstop=async()=>{st.getTracks().forEach(t=>t.stop());clearTimeout(hitRecTimer);$('hit-rec').textContent='● Ta opp lyd';
+      const bl=new Blob(hitChunks,{type:(hitChunks[0]&&hitChunks[0].type)||'audio/webm'});
+      try{if(!bl.size||!AC())throw 0;const tb=trimHit(await ac.decodeAudioData(await bl.arrayBuffer()));if(!tb){$('hit-status').textContent='Hørte ikke noe slag. Prøv igjen nærmere mikrofonen.';return}
+        if(!await idb.put(HITKEY,bl))throw 0;hitBuf=tb;hitTried=true;$('hit-status').textContent='Egen slaglyd lagret ✓ Stillheten før slaget er klippet bort. Trykk ▶ for å høre.'}catch(_){$('hit-status').textContent='Kunne ikke bruke opptaket. Prøv igjen.'}};
+    hitRecorder.start();$('hit-rec').textContent='■ Stopp';
+    hitRecTimer=setTimeout(()=>{if(hitRecorder&&hitRecorder.state!=='inactive')hitRecorder.stop()},3000);
+    $('hit-status').textContent='Tar opp … slå mot ballen nå (stopper selv etter 3 sek).';
+  }catch(e){$('hit-status').textContent='Fikk ikke tilgang til mikrofonen.'}}
+$('cal-btn').onclick=async()=>{closeMenu();await calibrateCam()};
+$('hit-rec').onclick=()=>{if(hitRecorder&&hitRecorder.state==='recording')hitRecorder.stop();else hitStartRec()};
+$('hit-play').onclick=async()=>{await loadHit();padelHit()};
+$('hit-clear').onclick=async()=>{try{await idb.del(HITKEY)}catch(_){}hitBuf=null;hitTried=false;$('hit-status').textContent='Bruker standardlyd (hit.mp3 hvis den finnes, ellers syntetisk smack).'};
+
 renderPods();renderLib();renderHist();renderPfBtn();go('ovelser');log('Klar. Legg til poder og velg en øvelse.','');
 if(navigator.bluetooth&&navigator.bluetooth.getDevices)setTimeout(()=>reconnectKnown(true),400);
-window.__t={addPod,runOne,run:runOne,runRoutine,openEd,go,activeProfile,get lib(){return lib},get routines(){return routines},get connected(){return connected()},get hist(){return hist},get ed(){return ed},get profiles(){return profiles},get activeId(){return activeId}};
+window.__t={trimHit,serveCueSeq,padelHit,calibrateCam,landing,get camOffset(){return camOffset},AC,addPod,runOne,run:runOne,runRoutine,openEd,go,activeProfile,get lib(){return lib},get routines(){return routines},get connected(){return connected()},get hist(){return hist},get ed(){return ed},get profiles(){return profiles},get activeId(){return activeId}};
 }
 </script></body></html>
