@@ -112,6 +112,7 @@ textarea{min-height:64px;resize:vertical}input:focus,textarea:focus,select:focus
 .sheet{background:var(--surface);width:100%;max-width:640px;border-radius:24px 24px 0 0;padding:8px 16px calc(20px + env(safe-area-inset-bottom));max-height:85vh;overflow:auto}
 .sheet button.filled:not(.seg-chip):not(.segmented button){background:var(--grad);color:#fff;justify-content:center}.sheet button.hitb:not(.seg-chip):not(.segmented button){width:auto;margin:0;padding:0 16px;justify-content:center}
 .toast{position:fixed;left:12px;right:12px;bottom:90px;z-index:80;background:var(--on-surface);color:var(--surface);border-radius:14px;padding:14px 16px;font-weight:600;max-width:616px;margin:auto}
+.again{display:flex;gap:8px;margin:12px 0}.again button{flex:1;min-height:54px;justify-content:center;font-size:16px;font-weight:700;padding:0 10px}
 .sheet .grab{width:36px;height:4px;border-radius:2px;background:var(--outline-variant);margin:8px auto 14px}
 .sheet h3{font-size:15px;color:var(--on-surface-variant);text-transform:uppercase;letter-spacing:.4px;margin:16px 2px 6px}
 .sheet button:not(.seg-chip):not(.segmented button){width:100%;justify-content:flex-start;min-height:52px;border-radius:12px;background:var(--sc-low);margin:4px 0}
@@ -849,6 +850,11 @@ function recordHist(e,res){const past=hist.filter(h=>((h.profileId||profiles[0].
 function spark(vals,w=120,h=30){if(vals.length<2)return '';const mn=Math.min(...vals),mx=Math.max(...vals),r=mx-mn||1;
   const pts=vals.map((v,i)=>[6+i*(w-12)/(vals.length-1),h-4-(v-mn)/r*(h-8)]);
   return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="margin-top:6px"><polyline fill="none" stroke="var(--primary)" stroke-width="2" points="${pts.map(p=>p.join(',')).join(' ')}"/>${pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="2.5" fill="var(--primary)"/>`).join('')}</svg>`}
+// valg etter økt: samme igjen eller velg en annen
+const againHtml=t=>`<div class="again"><button class="filled" id="again"><svg class="icon" viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7a6 6 0 11-6 6H4a8 8 0 108-8z"/></svg>${t}</button><button class="outlined" id="another">Velg en annen</button></div>`;
+function wireAgain(need,run,target,cat){const t0=performance.now(),ok=()=>performance.now()-t0>500; // et siste trykk fra øvelsen skal ikke starte en ny
+  $('again').onclick=()=>{if(!ok())return;const n=connected().length;if(need>n){toast('Trenger '+need+(need===1?' pod':' poder')+', men '+n+' er tilkoblet.');return}run()};
+  $('another').onclick=()=>{if(!ok())return;$('results').innerHTML='';if(cat){openGroups.add(cat);renderLib()}const el=$(target),h=el.previousElementSibling&&el.previousElementSibling.matches('h2')?el.previousElementSibling:el;scrollTo({top:Math.max(0,h.getBoundingClientRect().top+scrollY-80),behavior:'smooth'})}}
 function showResult(e,res){
   const past=hist.filter(h=>((h.profileId||profiles[0].id)===activeId)&&((h.exId&&h.exId===e.id)||(!h.exId&&h.name===e.name)));// newest first, incl current at [0]
   const prev=past[1];const timed=e.mode==='timed';
@@ -867,12 +873,14 @@ function showResult(e,res){
     <div class="b"><div class="n">${res.reps}</div><div class="l">treff</div></div>
     <div class="b"><div class="n">${res.times.length?nf(res.avg/1000):'–'}</div><div class="l">s snitt</div></div>
     <div class="b"><div class="n">${res.times.length?nf(res.best/1000):'–'}</div><div class="l">s best</div></div></div>
+    ${againHtml('Ta igjen')}
     ${hist[0]&&hist[0].pts!=null?`<p class="small" style="color:var(--primary);font-weight:600">+${hist[0].pts} XP${hist[0].rec?' · ⭐ ny rekord!':''}</p>`:''}
     ${res.miss||res.wrong?`<p class="small muted">${res.miss?res.miss+' bom. ':''}${res.wrong?res.wrong+' feil.':''}</p>`:''}${res.stillPct!=null?`<p class="small muted">Ro/stillhet: <b>${res.stillPct}%</b> av tiden i ro${res.stillPct>=80?' — stødig!':''}</p>`:''}${res.stepAvg!=null?`<p class="small muted">Split-step-timing: <b>${Math.abs(res.stepAvg)} ms ${res.stepAvg<=0?'før':'etter'} kontakt</b> i snitt. ${res.stepGood} av ${res.stepN} landet rett før slaget.${res.stepCal?'':' Ikke kalibrert ennå – se Meny → Kamera.'}</p>`:res.stepTried?'<p class="small muted">Split-step-timing: kameraet så ingen tydelig landing. Hele kroppen må være i bildet.</p>':''}${cmp}${weak}${baseLine}
     ${avgs.length>1?'<div class="small muted">Utvikling (snitt per økt)'+spark(avgs)+'</div>':''}
     ${res.videoId?'<button class="tonal" data-resvid="'+res.videoId+'" style="min-height:46px;margin-top:8px">▶ Se opptak</button>':''}
     <button class="outlined" id="setbase" style="min-height:44px;margin-top:8px;width:100%;justify-content:center">${bl?'Oppdater baseline':'Sett som baseline'}</button>
     ${bl?'<button class="text" id="clrbase" style="width:100%;justify-content:center;margin-top:4px">Nullstill baseline</button>':''}</div>`;
+  wireAgain(needOf(e),()=>runOne(lib.find(x=>x.id===e.id)||e),'lib',catsOf(e)[0]||'Uten gruppe');
   const vb=$('results').querySelector('[data-resvid]');if(vb)vb.onclick=()=>playVideo(vb.dataset.resvid);
   $('setbase').onclick=()=>{setBaseline(e,res);log('Baseline satt for '+e.name,'ok');showResult(e,res)};
   const cb=$('clrbase');if(cb)cb.onclick=()=>{clearBaseline(e);showResult(e,res)};}
@@ -888,7 +896,8 @@ async function runRoutine(r){const steps=r.steps.map(stepObj).map(s=>({e:lib.fin
       const label='Øvelse '+(i+1)+'/'+steps.length+(st.reps>1?' ('+(rep+1)+'/'+st.reps+')':'');
       const res=await runDrill(st.e,label);recordHist(st.e,res);done.push({e:st.e,res})}}
   musicStop();$('run').classList.remove('on');renderHist();
-  $('results').innerHTML=`<div class="card"><h3>${esc(r.name)} — fullført</h3>`+done.map(d=>`<p class="small"><b>${esc(d.e.name)}:</b> ${d.res.reps} treff${d.res.times.length?', snitt '+nf(d.res.avg/1000)+' s':''}</p>`).join('')+'</div>';
+  $('results').innerHTML=`<div class="card"><h3>${esc(r.name)} — fullført</h3>`+done.map(d=>`<p class="small"><b>${esc(d.e.name)}:</b> ${d.res.reps} treff${d.res.times.length?', snitt '+nf(d.res.avg/1000)+' s':''}</p>`).join('')+againHtml('Ta igjen')+'</div>';
+  wireAgain(Math.max(0,...steps.map(x=>needOf(x.e))),()=>runRoutine(routines.find(x=>x.id===r.id)||r),'routines');
   go('ovelser')}
 
 /* ---------- nav + wiring ---------- */
