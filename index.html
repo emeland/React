@@ -112,6 +112,7 @@ textarea{min-height:64px;resize:vertical}input:focus,textarea:focus,select:focus
 .sheet{background:var(--surface);width:100%;max-width:640px;border-radius:24px 24px 0 0;padding:8px 16px calc(20px + env(safe-area-inset-bottom));max-height:85vh;overflow:auto}
 .sheet button.filled:not(.seg-chip):not(.segmented button){background:var(--grad);color:#fff;justify-content:center}.sheet button.hitb:not(.seg-chip):not(.segmented button){width:auto;margin:0;padding:0 16px;justify-content:center}
 .toast{position:fixed;left:12px;right:12px;bottom:90px;z-index:80;background:var(--on-surface);color:var(--surface);border-radius:14px;padding:14px 16px;font-weight:600;max-width:616px;margin:auto}
+#podhint{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;margin:0 0 10px}#podhint:empty{display:none}#podhint span{display:flex;align-items:center;gap:7px}#podhint i{width:18px;height:18px;border-radius:50%}
 .again{display:flex;gap:8px;margin:12px 0}.again button{flex:1;min-height:54px;justify-content:center;font-size:16px;font-weight:700;padding:0 10px}
 .sheet .grab{width:36px;height:4px;border-radius:2px;background:var(--outline-variant);margin:8px auto 14px}
 .sheet h3{font-size:15px;color:var(--on-surface-variant);text-transform:uppercase;letter-spacing:.4px;margin:16px 2px 6px}
@@ -408,7 +409,7 @@ function renderPods(){const list=$('podlist');list.innerHTML='';
     el.appendChild(b);el.appendChild(ab);list.appendChild(el)});
   if(!connected().length)list.innerHTML='<p class="muted">Ingen poder tilkoblet ennå.</p>';
   const n=connected().length;$('test').disabled=!n;$('status').textContent=n+' pod'+(n===1?'':'er');renderLib();}
-async function blinkAll(){for(const p of connected())await setColor(p,p.color);await new Promise(r=>setTimeout(r,700));for(const p of connected())await off(p);log('Blinket '+connected().length+' pod(er)')}
+async function blinkAll(){await endAsk();for(const p of connected())await setColor(p,p.color);await new Promise(r=>setTimeout(r,700));for(const p of connected())await off(p);log('Blinket '+connected().length+' pod(er)')}
 
 /* ---------- library ---------- */
 const NOGRP='Uten gruppe';
@@ -502,7 +503,7 @@ function renderRoutines(){const box=$('routines'),n=connected().length;
     <button class="filled start" data-rrun="${r.id}" ${dis||!names.length?'disabled':''}><svg class="icon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Start</button></div>`}).join('')+'</div>'
     :'<p class="muted small">Ingen rutiner ennå. En rutine kjører flere øvelser etter hverandre.</p>';}
 let edR=null;
-function openRoutine(r){edR=JSON.parse(JSON.stringify({id:'',name:'',steps:[],rest:30,restMode:'fixed',...r}));edR.steps=edR.steps.map(stepObj);$('rtitle').textContent=r.id?'Endre rutine':'Ny rutine';
+function openRoutine(r){endAsk();edR=JSON.parse(JSON.stringify({id:'',name:'',steps:[],rest:30,restMode:'fixed',...r}));edR.steps=edR.steps.map(stepObj);$('rtitle').textContent=r.id?'Endre rutine':'Ny rutine';
   $('r-name').value=edR.name;$('r-rest').value=edR.rest;$('r-add').innerHTML=lib.map(e=>`<option value="${e.id}">${esc(e.name)}</option>`).join('');
   syncR();renderSteps();show('routineview');scrollTo(0,0)}
 function syncR(){document.querySelectorAll('#r-restmode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.rmode===edR.restMode));
@@ -585,7 +586,7 @@ function renderHist(){const box=$('hist');const mine=hist.filter(h=>(h.profileId
 
 /* ---------- editor ---------- */
 let ed=null;
-function openEd(e){ed=JSON.parse(JSON.stringify({...DEF,...e}));$('edtitle').textContent=e.id?'Endre øvelse':'Ny øvelse';
+function openEd(e){endAsk();ed=JSON.parse(JSON.stringify({...DEF,...e}));$('edtitle').textContent=e.id?'Endre øvelse':'Ny øvelse';
   $('e-name').value=ed.name;$('e-note').value=ed.note;
   renderCatChips();renderEdStars();renderEdPhoto();
   ['show','gap','gapMax','rounds','mins','sets','rest','lead','podsNeeded','servePause1','servePause2','serveInterval'].forEach(k=>$('e-'+k).value=['rounds','sets','rest','lead','podsNeeded'].includes(k)?ed[k]:nf(ed[k]));
@@ -681,7 +682,7 @@ async function serveCueSeq(e,timeOk,p1,target,feint){
   const d=landing(ml.a,target,600,Math.min(300,p2));const off=camOffset[camFacing];
   return d==null?{hitAt:target,detected:false}:{hitAt:target,detected:true,delta:Math.round(d-(off||0))}}
 // kalibrering: brukeren lander på 10 jevne pip; medianavviket er kameraets forsinkelse
-async function calibrateCam(){stopped=false;$('run').classList.add('on');lockScreen();$('rleft').textContent='';$('rset').textContent='';rpods(-1);
+async function calibrateCam(){await endAsk();stopped=false;$('run').classList.add('on');lockScreen();$('rleft').textContent='';$('rset').textContent='';rpods(-1);
   const done=(t)=>{camStop();unlockScreen();$('run').classList.remove('on');openMenu();$('cal-status').textContent=t};
   if(!await camStart()||stopped)return done('Fikk ikke tilgang til kameraet.');
   paint('#0b0d10','','Still deg så hele kroppen er i bildet. Hopp lett, og land på hvert pip.');await rsleep(4000);if(stopped)return done(calText());
@@ -707,7 +708,7 @@ async function recStart(){recChunks=[];if(!recOn||typeof MediaRecorder==='undefi
 function recStop(){return new Promise(res=>{const mr=mediaRec;mediaRec=null;if(!mr||mr.state==='inactive')return res(null);mr.onstop=()=>res(new Blob(recChunks,{type:'video/webm'}));try{mr.stop()}catch{res(null)}})}
 const rsleep=ms=>new Promise(res=>{let left=ms,p=performance.now();const f=n=>{if(stopped)return res('stop');left-=n-p;p=n;if(left<=0)return res();requestAnimationFrame(f)};requestAnimationFrame(f)});
 let waiter=null,screenResolve=null,anyTap=null;
-onTapGlobal=(idx,state,ms)=>{if(anyTap){const a=anyTap;anyTap=null;a()}const w=waiter;if(!w)return;if(idx===w.target){waiter=null;w.resolve({ms})}else{w.wrong++}};
+onTapGlobal=(idx,state,ms)=>{if(podAsk){askTap(idx);return}if(anyTap){const a=anyTap;anyTap=null;a()}const w=waiter;if(!w)return;if(idx===w.target){waiter=null;w.resolve({ms})}else{w.wrong++}};
 function waitAnyPod(){return new Promise(res=>{let done=false;anyTap=()=>{if(!done){done=true;anyTap=null;res()}};const chk=()=>{if(done)return;if(stopped){done=true;anyTap=null;res()}else requestAnimationFrame(chk)};requestAnimationFrame(chk)})}
 function waitContinue(label){$('run').classList.add('on');paint('#0b0d10','',''+(label||'Trykk for å fortsette'));
   return new Promise(res=>{let done=false;const fin=()=>{if(done)return;done=true;anyTap=null;screenResolve=null;res()};anyTap=fin;screenResolve=fin;
@@ -851,10 +852,25 @@ function spark(vals,w=120,h=30){if(vals.length<2)return '';const mn=Math.min(...
   const pts=vals.map((v,i)=>[6+i*(w-12)/(vals.length-1),h-4-(v-mn)/r*(h-8)]);
   return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="margin-top:6px"><polyline fill="none" stroke="var(--primary)" stroke-width="2" points="${pts.map(p=>p.join(',')).join(' ')}"/>${pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="2.5" fill="var(--primary)"/>`).join('')}</svg>`}
 // valg etter økt: samme igjen eller velg en annen
-const againHtml=t=>`<div class="again"><button class="filled" id="again"><svg class="icon" viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7a6 6 0 11-6 6H4a8 8 0 108-8z"/></svg>${t}</button><button class="outlined" id="another">Velg en annen</button></div>`;
+const againHtml=t=>`<div class="again"><button class="filled" id="again"><svg class="icon" viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7a6 6 0 11-6 6H4a8 8 0 108-8z"/></svg>${t}</button><button class="outlined" id="another">Velg en annen</button></div><div id="podhint" role="status">${askHint}</div>`;
+// valg med podder: grønn = ta igjen, rød = avslutt
+let podAsk=null,askHint='';
+const setHint=h=>{askHint=h;const el=$('podhint');if(el)el.innerHTML=h};
+async function endAsk(h){setHint(h||'');const a=podAsk;if(!a)return;podAsk=null;clearTimeout(a.t);unlockScreen();if(a.lit)for(const p of [a.g,a.r])if(p&&p.server.connected)await off(p)}
+async function startAsk(run,voice){await endAsk();const C=connected();if(stopped||!C.length)return; // trykket du Avslutt, står du ved mobilen og bruker knappene
+  const g=C.find(p=>p.dev.id===anchorId)||C[0],r=C.find(p=>p!==g)||null,a=podAsk={g,r,run,lit:false};lockScreen();
+  await new Promise(q=>setTimeout(q,1500));if(podAsk!==a)return; // så siste treff i øvelsen ikke teller som svar
+  a.lit=true;const nm=p=>(p.remote?'Gjest ':'Pod ')+(pods.indexOf(p)+1),dot=c=>`<i style="background:${COLORS[c][4]}"></i>`;
+  setHint(`<span>${dot(2)}<b>${nm(g)}</b> grønn: ta igjen</span>`+(r?`<span>${dot(0)}<b>${nm(r)}</b> rød: avslutt</span>`:''));
+  a.t=setTimeout(()=>{if(podAsk===a)endAsk('<span class="muted">Poddene er slukket. Bruk knappene over.</span>')},60000);
+  await setColor(g,2);if(podAsk!==a)return off(g);if(r){await setColor(r,0);if(podAsk!==a)return off(r)}
+  if(voice)say(r?'Grønn for å ta igjen. Rød for å avslutte.':'Trykk grønn for å ta igjen.')}
+async function askTap(idx){const a=podAsk;if(!a||!a.lit)return;if(idx===a.g.idx){await endAsk();a.run()}else if(a.r&&idx===a.r.idx){await endAsk('<span><b>Økten er avsluttet.</b></span>');beep(true,500)}}
 function wireAgain(need,run,target,cat){const t0=performance.now(),ok=()=>performance.now()-t0>500; // et siste trykk fra øvelsen skal ikke starte en ny
-  $('again').onclick=()=>{if(!ok())return;const n=connected().length;if(need>n){toast('Trenger '+need+(need===1?' pod':' poder')+', men '+n+' er tilkoblet.');return}run()};
-  $('another').onclick=()=>{if(!ok())return;$('results').innerHTML='';if(cat){openGroups.add(cat);renderLib()}const el=$(target),h=el.previousElementSibling&&el.previousElementSibling.matches('h2')?el.previousElementSibling:el;scrollTo({top:Math.max(0,h.getBoundingClientRect().top+scrollY-80),behavior:'smooth'})}}
+  const go2=()=>{const n=connected().length;if(need>n){toast('Trenger '+need+(need===1?' pod':' poder')+', men '+n+' er tilkoblet.');return}run()};
+  $('again').onclick=()=>{if(ok())go2()};
+  $('another').onclick=()=>{if(!ok())return;endAsk();$('results').innerHTML='';if(cat){openGroups.add(cat);renderLib()}const el=$(target),h=el.previousElementSibling&&el.previousElementSibling.matches('h2')?el.previousElementSibling:el;scrollTo({top:Math.max(0,h.getBoundingClientRect().top+scrollY-80),behavior:'smooth'})};
+  return go2}
 function showResult(e,res){
   const past=hist.filter(h=>((h.profileId||profiles[0].id)===activeId)&&((h.exId&&h.exId===e.id)||(!h.exId&&h.name===e.name)));// newest first, incl current at [0]
   const prev=past[1];const timed=e.mode==='timed';
@@ -880,15 +896,16 @@ function showResult(e,res){
     ${res.videoId?'<button class="tonal" data-resvid="'+res.videoId+'" style="min-height:46px;margin-top:8px">▶ Se opptak</button>':''}
     <button class="outlined" id="setbase" style="min-height:44px;margin-top:8px;width:100%;justify-content:center">${bl?'Oppdater baseline':'Sett som baseline'}</button>
     ${bl?'<button class="text" id="clrbase" style="width:100%;justify-content:center;margin-top:4px">Nullstill baseline</button>':''}</div>`;
-  wireAgain(needOf(e),()=>runOne(lib.find(x=>x.id===e.id)||e),'lib',catsOf(e)[0]||'Uten gruppe');
+  const again=wireAgain(needOf(e),()=>runOne(lib.find(x=>x.id===e.id)||e),'lib',catsOf(e)[0]||'Uten gruppe');
   const vb=$('results').querySelector('[data-resvid]');if(vb)vb.onclick=()=>playVideo(vb.dataset.resvid);
   $('setbase').onclick=()=>{setBaseline(e,res);log('Baseline satt for '+e.name,'ok');showResult(e,res)};
-  const cb=$('clrbase');if(cb)cb.onclick=()=>{clearBaseline(e);showResult(e,res)};}
-async function runOne(e){stopped=false;$('results').innerHTML='';musicPlay();const res=await runDrill(e);musicStop();$('run').classList.remove('on');
-  if(e.id||res.reps){recordHist(e,res);renderHist();showResult(e,res)}go('ovelser')}
+  const cb=$('clrbase');if(cb)cb.onclick=()=>{clearBaseline(e);showResult(e,res)};
+  return again}
+async function runOne(e){await endAsk();stopped=false;$('results').innerHTML='';musicPlay();const res=await runDrill(e);musicStop();$('run').classList.remove('on');
+  let again=null;if(e.id||res.reps){recordHist(e,res);renderHist();again=showResult(e,res)}go('ovelser');if(again)startAsk(again,e.sound==='stemme')}
 async function runRoutine(r){const steps=r.steps.map(stepObj).map(s=>({e:lib.find(x=>x.id===s.ex),reps:s.reps})).filter(s=>s.e);
   if(!steps.length){log('Rutinen har ingen gyldige øvelser','err');return}
-  stopped=false;$('results').innerHTML='';musicPlay();const done=[];let first=true;
+  await endAsk();stopped=false;$('results').innerHTML='';musicPlay();const done=[];let first=true;
   for(let i=0;i<steps.length&&!stopped;i++){const st=steps[i];
     for(let rep=0;rep<st.reps&&!stopped;rep++){
       if(!first){if(r.restMode==='manual')await waitContinue('Neste: '+st.e.name+' — trykk for å fortsette');else await count(r.rest,'Neste: '+st.e.name,false,false)}
@@ -897,13 +914,13 @@ async function runRoutine(r){const steps=r.steps.map(stepObj).map(s=>({e:lib.fin
       const res=await runDrill(st.e,label);recordHist(st.e,res);done.push({e:st.e,res})}}
   musicStop();$('run').classList.remove('on');renderHist();
   $('results').innerHTML=`<div class="card"><h3>${esc(r.name)} — fullført</h3>`+done.map(d=>`<p class="small"><b>${esc(d.e.name)}:</b> ${d.res.reps} treff${d.res.times.length?', snitt '+nf(d.res.avg/1000)+' s':''}</p>`).join('')+againHtml('Ta igjen')+'</div>';
-  wireAgain(Math.max(0,...steps.map(x=>needOf(x.e))),()=>runRoutine(routines.find(x=>x.id===r.id)||r),'routines');
-  go('ovelser')}
+  const again=wireAgain(Math.max(0,...steps.map(x=>needOf(x.e))),()=>runRoutine(routines.find(x=>x.id===r.id)||r),'routines');
+  go('ovelser');startAsk(again,steps.some(x=>x.e.sound==='stemme'))}
 
 /* ---------- nav + wiring ---------- */
 function show(id){['tab-ovelser','tab-poder','tab-logg','editview','routineview'].forEach(s=>$(s).hidden=s!==id);$('fab').hidden=id!=='tab-ovelser';}
 function go(tab){show('tab-'+tab);document.querySelectorAll('.nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===tab));if(tab==='poder')renderPods();if(tab==='logg')renderHist();if(tab==='ovelser'){renderLib();renderRoutines()}scrollTo(0,0)}
-document.querySelector('.nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.tab)});
+document.querySelector('.nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b){endAsk();go(b.dataset.tab)}});
 const TH='podtrener.theme';let themePref='system';try{themePref=localStorage.getItem(TH)||'system'}catch{}
 function applyTheme(){const r=document.documentElement;if(themePref==='system')r.removeAttribute('data-theme');else r.setAttribute('data-theme',themePref);document.querySelectorAll('#theme button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.theme===themePref))}
 applyTheme();
